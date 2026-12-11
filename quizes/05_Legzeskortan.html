@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>Kortan homeosztázis 2025 Vizsga Kvíz</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 700px; margin: auto; background: #f2f2f2; }
+    h1 { text-align: center; color: #333; }
+    .question { margin-bottom: 20px; font-size: 22px; font-weight: bold; color: #444; }
+    .answers { display: flex; flex-direction: column; align-items: stretch; margin-bottom: 20px; }
+    .answers button { margin: 8px 0; padding: 12px; font-size: 18px; cursor: pointer; background: #fff; border: 2px solid #ccc; border-radius: 8px; transition: all 0.3s ease; }
+    .answers button:hover { background: #e0f7fa; border-color: #00acc1; }
+    .answers button.selected { background: #00acc1; color: white; border-color: #007c91; }
+    #timer { font-size: 20px; margin-bottom: 15px; color: #d32f2f; text-align: center; }
+    #result { font-size: 24px; margin-top: 30px; text-align: center; color: #333; }
+    .review { text-align: left; margin-top: 20px; }
+    .review div { margin-bottom: 15px; }
+    .correct { color: green; }
+    .incorrect { color: red; }
+    #restartBtn { margin-top: 20px; padding: 10px 20px; font-size: 18px; background: #2196f3; color: white; border: none; border-radius: 8px; cursor: pointer; }
+    #restartBtn:hover { background: #1976d2; }
+  </style>
+</head>
+<body>
+
+  <h1>Kortan légzés 2025 Vizsga Kvíz</h1>
+  <div id="timer"></div>
+  <div id="quiz">
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+  </div>
+  <div id="result"></div>
+  <button id="restartBtn" style="display:none;">Teszt újra</button>
+
+  <script>
+    let usedQuestionIndexes_pszicho = JSON.parse(localStorage.getItem('usedQuestions_kortan_legzes_vizsga')) || [];
+    const allQuestions = [
+      {"question":"<b>Egyszerű választás</b><br> Hogyan hívjuk az erőltetett nehézlégzést, légszomjjal járó légzést?","choices":["apnoe","apneusis","hyperpnoe","eupnoe","dyspnoe"],"answer":"dyspnoe"},
+      {"question":"<b>Egyszerű választás</b><br> Légzési elégtelenség tünete lehet a(z)…:","choices":["eupnoe","normotenzió","proteinuria","cyanosis","sPO2 = 98 %"],"answer":"cyanosis"},
+      {"question":"<b>Egyszerű választás</b><br> Nyugalmi légzésre jellemző","choices":["percenkénti légvételek száma >20","percenkénti légvételek száma <10","percenkénti légvételek száma 12-16","kb. 800 ml / légvétel","kb. 1000 ml / légvétel"],"answer":"percenkénti légvételek száma 12-16"},
+      {"question":"<b>Egyszerű választás</b><br> A ventillációs zavarokhoz tartozik a(z)…:","choices":["obstruktív légzési zavar","hypoperfúziós zavar","szöveti hypoxia","légzésszabályozás zavara","diffúziós zavar"],"answer":"obstruktív légzési zavar"},
+      {"question":"<b>Egyszerű választás</b><br> Obstructiós ventillációs zavar a(z)…:","choices":["asthma bronchiale","súlyos gerincferdülés","örökletes dystrophin hiány","poliomyelitis","sclerosis multiplex"],"answer":"asthma bronchiale"},
+      {"question":"<b>Egyszerű választás</b><br> Obstructiós ventillációs zavar a(z)…:","choices":["ALS","tüdőfibrózis","felnőttkori respiratoricus distress sy.","bronchogén carcinoma","hegyibetegség"],"answer":"bronchogén carcinoma"},
+      {"question":"<b>Egyszerű választás</b><br> Diffúziós zavar a(z)…:","choices":["bronchitis","tüdő adenocarcinoma","pleuritis sicca","tüdőoedema","myasthenia gravis"],"answer":"tüdőoedema"},
+      {"question":"<b>Egyszerű választás</b><br> Hypoperfúziós zavar a(z)…:","choices":["embolia pulmonum","belélegzett levegő csökkent pO2-je","súlyos gerincferdülés","myasthenia gravis","ALS"],"answer":"embolia pulmonum"},
+      {"question":"<b>Egyszerű választás</b><br> a Cheyne-Stokes periodikus légzésre jellemző, hogy…:","choices":["kémiai ingerek váltják ki","mélyülő és felületes légzések váltakozása, majd apnoe","teljesen szabálytalan, ataxiás légzés","felületes rövid ki- majd belégzés","légvételek száma 5/perc"],"answer":"mélyülő és felületes légzések váltakozása, majd apnoe"},
+      {"question":"<b>Egyszerű választás</b><br> Asthma bronhiale jellegezetes tünete…:","choices":["exspirációs dyspnoe","inspirációs dyspnoe","gasping","apneuziás légzés","Cheyne-Stokes típusú légzés"],"answer":"exspirációs dyspnoe"},
+      {"question":"<b>Egyszerű választás</b><br> Asthma cardiale jellegzetes légzésmintája a(z)…:","choices":["Biot típusú légzés","alvási apnoe","inspirációs dyspnoe","tachypnoe","bradypnoe"],"answer":"inspirációs dyspnoe"},
+      {"question":"<b>Egyszerű választás</b><br> Pneumóniára jellemző, hogy…:","choices":["a mellhártya lemezei összeesnek","diffúziós út lecsökken","tüdő tágulékonysága javul","primer kórokozó/secunder felülfertőződés okozhatja","eupnoe jellemzi"],"answer":"primer kórokozó/secunder felülfertőződés okozhatja"},
+      {"question":"<b>Egyszerű választás</b><br> Emphisema kialakulásának az oka lehet a(z)…:","choices":["myasthenia gravis","hegyibetegség","botulizmus","hosszútávú versenyfutás","dohányzás"],"answer":"dohányzás"},
+      {"question":"<b>Egyszerű választás</b><br> A poliomyelitis egy…:","choices":["bakteriális eredetű myelinhüvely károsodás","vírus eredetű motoneuron károsodás","protozoon eredetű dentrit károsodás","gomba triggerelte autoimmun gyulladás","toxin által generált bénultsággal járó folyamat"],"answer":"vírus eredetű motoneuron károsodás"},
+      {"question":"<b>Egyszerű választás</b><br> A tüdő adenocarcinómája legjellemzőbb a(z)…:","choices":["40 év alatti férfiakra","50 év feletti férfiakra","kisgyermekekre","nem dohányzókra","50 év feletti nőkre"],"answer":"50 év feletti férfiakra"},
+      {"question":"<b>Egyszerű választás</b><br> Az apnoe lényege, hogy…:","choices":["magasabb percenkénti légvételek száma","kapkodó levegővétel","légzés kimaradása, légzésszünet","mély belégzések","hypoperfúziós zavar"],"answer":"légzés kimaradása, légzésszünet"},
+      {"question":"<b>Egyszerű választás</b><br> Fokozott görckészséggel, így légzési elégtelenséggel járhat a(z)…:","choices":["myasthenia gravis","pneumothorax","tetanus","pneumonia","ALS"],"answer":"tetanus"},
+      {"question":"<b>Egyszerű választás</b><br> Tartós hypoxiás környezet következménye lehet a(z)…:","choices":["hemolízis","trombocytopénia","2,3 DPG növekedése","autoimmun érgyulladás","antrakózis"],"answer":"2,3 DPG növekedése"},
+      {"question":"<b>Egyszerű választás</b><br> Tartós porszennyezés hatására a tüdőben kialakulhat…:","choices":["PTX","krónikus gyulladás","Guillain-Barré sy.","izom dystrophia","tetanusz"],"answer":"krónikus gyulladás"},
+      {"question":"<b>Egyszerű választás</b><br> Folyadékgyülem, tüdőoedema nem jellemző a következő kórképben:","choices":["pleuritis exudatíva","ARDS","pneumonia","bronchitis","sclerosis multiplex"],"answer":"sclerosis multiplex"},
+
+      {"question":"<b>Hibakeresés</b><br> Obstruktív tüdőbetegségre jellemző","choices":["Tiffeneau szám csökken","FEV nő","Akadály van a légutakban","Tüdődaganat okozhatja"],"answer":"FEV nő"},
+      {"question":"<b>Hibakeresés</b><br> Kóros légzés az…:","choices":["inspirációs dyspnoe","exspirációs dyspnoe","apnoe","eupnoe"],"answer":"eupnoe"},
+      {"question":"<b>Hibakeresés</b><br> Köhögésre jellemző, hogy…:","choices":["hangadással nem jár","reflexes","produktív lehet","száraz lehet"],"answer":"hangadással nem jár"},
+      {"question":"<b>Hibakeresés</b><br> Spirométerrel meghatározható a(z)…:","choices":["restriktív tüdőbetegség","tüdő reziduális volumene","obstruktív tüdőbetegség","PEF érték"],"answer":"tüdő reziduális volumene"},
+      {"question":"<b>Hibakeresés</b><br> Gasping légzésmintára jellemző:","choices":["mennyisége kb. 300 ml","terminális légzésminta","szervezet O2 igényét nem tudja kielégíteni","szervezet CO2-től nem szabadul meg"],"answer":"mennyisége kb. 300 ml"},
+      {"question":"<b>Hibakeresés</b><br> Extrinsic restriktív ventilációs zavar a(z)…:","choices":["szegycsont törése","súlyos obesitás","ALS","ARDS"],"answer":"ARDS"},
+      {"question":"<b>Hibakeresés</b><br> Extrinsic ventilációs zavar a(z)…:","choices":["bordák törése","hegyibetegség","tetanus","ALS"],"answer":"hegyibetegség"},
+      {"question":"<b>Hibakeresés</b><br> ARDS kiváltó oka lehet a(z)…:","choices":["aspirált gyomortartalom","100% tartós oxigén belégzés","alkartörés","DIC (diffúz intravaszkuláris koagulopátia)"],"answer":"alkartörés"},
+      {"question":"<b>Hibakeresés</b><br> Diffúziós zavarok oka lehet, ha…:","choices":["a légzőfelület csökken","diffúziós út megnő","légzőfelület növekszik","a pO2 csökken a légkörben"],"answer":"légzőfelület növekszik"},
+      {"question":"<b>Hibakeresés</b><br> Hypoperfúziós zavarokhoz tartozhat a(z)…:","choices":["asthma bronhiale","tüdőgyulladás","emphysema","embolia pulmonum"],"answer":"asthma bronhiale"},
+      {"question":"<b>Hibakeresés</b><br> Tüdőgyulladás következménye lehet:","choices":["neuropáthia","exsudátum felszaporodás","compliance csökkenése","tüdő erek összenyomódása"],"answer":"neuropáthia"},
+      {"question":"<b>Hibakeresés</b><br> Tüdőgyulladás kóroki tényezője:","choices":["influenza vírus","legionella baktérium","histoplasmosis gomba","szénanátha"],"answer":"szénanátha"},
+      {"question":"<b>Hibakeresés</b><br> Alvási apnoe oka lehet:","choices":["megnagyobbodott mandula","több extrasystole egymás után","obesitás","nyúltvelő légzőneuronok hibás működése"],"answer":"több extrasystole egymás után"},
+      {"question":"<b>Hibakeresés</b><br> Inspirációs dyspnoe-ra jellemző:","choices":["asthma cardiale kezdeti tünete","asthma bronchiale késői tünete","megnyúlt belégzés","nehézlégzéssel jár"],"answer":"asthma bronchiale késői tünete"},
+      {"question":"<b>Hibakeresés</b><br> Expsirációs dyspnoé-ra jellemző:","choices":["asthma cardiale kezdeti tünete","asthma bornchiale tünete","obstruktív tüdőbetegségben jellemző","megnyúlt kilégzés jellemzi"],"answer":"asthma cardiale kezdeti tünete"},
+      {"question":"<b>Hibakeresés</b><br> Kussmaul típusú légzésre jellemző:","choices":["metabolikus acidózis kísérő tünete lehet","pCO2 emelkedés kiválthatja","ionháztartás zavarának jellegzetes tünete","mély be- és kilégzéssel jár"],"answer":"ionháztartás zavarának jellegzetes tünete"},
+      {"question":"<b>Hibakeresés</b><br> Szállítási hypoxia oka lehet:","choices":["súlyos anémia","CO mérgezés","methemoglobinémia","hyperglikémia"],"answer":"hyperglikémia"},
+      {"question":"<b>Hibakeresés</b><br> Pneumothorax (PTX) típusa lehet:","choices":["ventil PTX","zárt PTX","nyílt PTX","elektromos PTX"],"answer":"elektromos PTX"},
+      {"question":"<b>Hibakeresés</b><br> Dohányzás légzőszervi következménye lehet:","choices":["tüdődaganat","hólyagdaganat","emphysema","obstuktív ventilációs zavar"],"answer":"hólyagdaganat"},
+      {"question":"<b>Hibakeresés</b><br> Hypoxiás hypoxia lehet:","choices":["hegyibetegség","asphyxia","légzőszervi megbetegedések","ciánmérgezés"],"answer":"ciánmérgezés"},
+
+      {"question":"<b>Társítás: Ventilációs zavarok</b><br> pneumonia","choices":["obstruktív ventilációs zavar","restrictív ventilációs zavar","mindkettő","egyik sem"],"answer":"mindkettő"},
+      {"question":"<b>Társítás: Ventilációs zavarok</b><br> emphysema","choices":["obstruktív ventilációs zavar","restrictív ventilációs zavar","mindkettő","egyik sem"],"answer":"mindkettő"},
+      {"question":"<b>Társítás: Ventilációs zavarok</b><br> hegyibetegség","choices":["obstruktív ventilációs zavar","restrictív ventilációs zavar","mindkettő","egyik sem"],"answer":"egyik sem"},
+      {"question":"<b>Társítás: Ventilációs zavarok</b><br> pleuritis sicca","choices":["obstruktív ventilációs zavar","restrictív ventilációs zavar","mindkettő","egyik sem"],"answer":"restrictív ventilációs zavar"},
+      {"question":"<b>Társítás: Légzési zavarok</b><br> hegyibetegség","choices":["diffúziós zavar","obstruktív ventilációs zavar","mindkettő","egyik sem"],"answer":"diffúziós zavar"},
+      {"question":"<b>Társítás: Légzési zavarok</b><br> tüdőödéma","choices":["diffúziós zavar","obstruktív ventilációs zavar","mindkettő","egyik sem"],"answer":"diffúziós zavar"},
+      {"question":"<b>Társítás: Légzési zavarok</b><br> köhögés","choices":["diffúziós zavar","obstruktív ventilációs zavar","mindkettő","egyik sem"],"answer":"egyik sem"},
+      {"question":"<b>Társítás: Légzési zavarok</b><br> tüsszentés","choices":["diffúziós zavar","obstruktív ventilációs zavar","mindkettő","egyik sem"],"answer":"egyik sem"},
+      {"question":"<b>Társítás: Légzésminták</b><br> alvási apnoe","choices":["légzéskimaradás jellemzi","szabálytalan légzésmintázat jellemzi","mindkettő","egyik sem"],"answer":"mindkettő"},
+      {"question":"<b>Társítás: Légzésminták</b><br> teljes apnoe","choices":["légzéskimaradás jellemzi","szabálytalan légzésmintázat jellemzi","mindkettő","egyik sem"],"answer":"légzéskimaradás jellemzi"},
+      {"question":"<b>Társítás: Légzésminták</b><br> Biot-ataxiás légzés","choices":["légzéskimaradás jellemzi","szabálytalan légzésmintázat jellemzi","mindkettő","egyik sem"],"answer":"szabálytalan légzésmintázat jellemzi"},
+      {"question":"<b>Társítás: Légzésminták</b><br> eupnoe","choices":["légzéskimaradás jellemzi","szabálytalan légzésmintázat jellemzi","mindkettő","egyik sem"],"answer":"egyik sem"},
+      {"question":"<b>Társítás: Tüdőbetegségek</b><br> restrictív zavar","choices":["tüdőgyulladás","légmell","mindkettő","egyik sem"],"answer":"mindkettő"},
+      {"question":"<b>Társítás: Tüdőbetegségek</b><br> spO2 csökkenéssel jár","choices":["tüdőgyulladás","légmell","mindkettő","egyik sem"],"answer":"mindkettő"},
+      {"question":"<b>Társítás: Tüdőbetegségek</b><br> az életet veszélyeztetheti","choices":["tüdőgyulladás","légmell","mindkettő","egyik sem"],"answer":"mindkettő"},
+      {"question":"<b>Társítás: Tüdőbetegségek</b><br> diffúziós zavar is","choices":["tüdőgyulladás","légmell","mindkettő","egyik sem"],"answer":"tüdőgyulladás"},
+      {"question":"<b>Társítás: Tüdő megbetegedések</b><br> genetikailag öröklődő","choices":["mucoviscidosis","pneumocoinosis","mindkettő","egyik sem"],"answer":"mucoviscidosis"},
+      {"question":"<b>Társítás: Tüdő megbetegedések</b><br> porszennyezés okozhatja","choices":["mucoviscidosis","pneumocoinosis","mindkettő","egyik sem"],"answer":"pneumocoinosis"},
+      {"question":"<b>Társítás: Tüdő megbetegedések</b><br> felülfertőződés jellemzi","choices":["mucoviscidosis","pneumocoinosis","mindkettő","egyik sem"],"answer":"mindkettő"},
+      {"question":"<b>Társítás: Tüdő megbetegedések</b><br> restriktív zavar","choices":["mucoviscidosis","pneumocoinosis","mindkettő","egyik sem"],"answer":"pneumocoinosis"},
+      {"question":"<b>Társítás: Pneumothorax típusok</b><br> alkati jellegzetességből kialakulhat","choices":["nyílt PTX","zárt PTX","mindkettő","egyik sem"],"answer":"zárt PTX"},
+      {"question":"<b>Társítás: Pneumothorax típusok</b><br> szúrt seb lehet az oka","choices":["nyílt PTX","zárt PTX","mindkettő","egyik sem"],"answer":"mindkettő"},
+      {"question":"<b>Társítás: Pneumothorax típusok</b><br> restriktív ventilációs zavar","choices":["nyílt PTX","zárt PTX","mindkettő","egyik sem"],"answer":"mindkettő"},
+      {"question":"<b>Társítás: Pneumothorax típusok</b><br> pleura lemezei közé levegő kerül","choices":["nyílt PTX","zárt PTX","mindkettő","egyik sem"],"answer":"mindkettő"},
+      {"question":"<b>Társítás: Hypoxia típusok</b><br> anémia perniciosa","choices":["ischaemiás hypoxia","szállítási hypoxia","mindkettő","egyik sem"],"answer":"szállítási hypoxia"},
+      {"question":"<b>Társítás: Hypoxia típusok</b><br> CO mérgezés","choices":["ischaemiás hypoxia","szállítási hypoxia","mindkettő","egyik sem"],"answer":"szállítási hypoxia"},
+      {"question":"<b>Társítás: Hypoxia típusok</b><br> asphyxia","choices":["ischaemiás hypoxia","szállítási hypoxia","mindkettő","egyik sem"],"answer":"ischaemiás hypoxia"},
+      {"question":"<b>Társítás: Hypoxia típusok</b><br> hegyibetegség","choices":["ischaemiás hypoxia","szállítási hypoxia","mindkettő","egyik sem"],"answer":"ischaemiás hypoxia"},
+
+      {"question":"<b>Többszörös választás</b><br> A vitálkapacitás értéke függ a(z)…:<br>1. kórállapottól<br>2. edzettségtől<br>3. mikroklímától<br>4. relatív testtömegtől","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"E – mind a négy válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Obstruktív tüdőbetegségre jellemző:<br>1. Tiffeneau szám nő<br>2. Tiffenaau szám csökken<br>3. FEV1 nő<br>4. PEF csökken","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Spirometriával meghatározható a(z)…:<br>1. obstructív tüdőbetegség<br>2. mitrális prolapsus<br>3. restrictív tüdőbetegség<br>4. teljes tüdőkapacitás","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Gasping légzésmintára jellemző:<br>1. rapid hypoxiához vezet<br>2. mély be- és kilégzések<br>3. központi idegrendszer károsodása miatt kialakulhat<br>4. egyre mélyülő majd felületes légvételek jellemzik","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Hypoxiás hypoxia a(z)…:<br>1. ciánmérgezés<br>2. methemoglobinaemia<br>3. CO mérgezés<br>4. asphyxia","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"D – csak a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Diffúziós zavarral is jár a(z)…:<br>1. emphysema<br>2. pneumonia<br>3. tüdőfibrózis<br>4. hegyibetegség","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"E – mind a négy válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> ARDS-hez vezető kiváltó tényező lehet a(z)…:<br>1. tüdőtrauma<br>2. nagy felületű égési sérülés<br>3. gyomortartalom aspirációja<br>4. tartós 100%-os O2 belélegzése","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"E – mind a négy válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Myasthenia gravisra jellemző, hogy…:<br>1. Ach ingerületátvitel károsodik<br>2. fokozott görcskészség<br>3. autoimmun folyamat<br>4. Ach felszabadulás gátolt","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Extrinsic restrictív ventilációs zavarokra jellemző, hogy…:<br>1. mellkas felépítése károsodott<br>2. pulmonáris interstícium elváltozásai<br>3. légzőizmok / beidegzésük károsodott<br>4. tüdőszövet gyulladásai","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Intrinsic restrictív ventilációs zavar a(z)…:<br>1. asthma bronchiale<br>2. COPD<br>3. ALS<br>4. tüdőfibrosis","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"D – csak a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Légzési elégtelenség tünete a(z)…:<br>1. dyspnoe<br>2. cyanosis<br>3. köhögés<br>4. légzési segédizmok működése láthatóvá válik","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"E – mind a négy válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> A köhögés lehet:<br>1. szubjektív/objektív<br>2. intrinsic/extrinsic<br>3. perifériás/centrális<br>4. produktív/inproduktív","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"D – csak a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Intrinsic asthma kialakulhat:<br>1. allergén hatására IgE közvetítette<br>2. testedzés hatására<br>3. fájdalomcsillapítók hatására<br>4. hideg levegő hatására","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Asthma bronchialéban az légúti akadály oka a(z):<br>1. hörgők simaizom görcse<br>2. nyálkahártya duzzanat<br>3. hyperszekréció<br>4. hypoxia","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"A – az 1., 2., 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Örökletes betegség a(z):<br>1. PTX<br>2. pneumonia<br>3. emphysema<br>4. mucoviscidosis/tüdőfibrosis","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"D – csak a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Emphysema oka lehet a(z)…:<br>1. dohányzás<br>2. előrehaladott életkor<br>3. foglalkozási ártalom (pl. fúvós hangszeren játszók)<br>4. kávéfogyasztás","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"A – az 1., 2., 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Kussmaul légzés kialakulásának oka:<br>1. agykárosodás<br>2. hyperglikémiás kóma<br>3. acidósis<br>4. pCO2 emelkedése","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"E – mind a négy válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Ciánmérgezésre jellemző:<br>1. terminális oxidációt károsítja<br>2. az O2 szállítása károsodik<br>3. kialakulhat nagy mennyiségű bevizsgálatlan mandulamag fogyasztásakor<br>4. sejtek fel tudják venni az O2-t","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Pneumothorax típusa:<br>1. csukott<br>2. ablakos<br>3. kompressziós<br>4. ventil","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"D – csak a 4. válasz helyes"},
+
+      {"question":"<b>Igaz-Hamis</b><br> A dyspnoe légszomjjal járó erőlködő légzés.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A cyanosis miatt megjelenő kékes bőrszín >100 g/l deoxyhemoglobin szint felett jelenik meg.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Analgetikum intolerancia kiválthat asthmás tüneteket.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Az allergiás asthmát közvetítő antitest IgD.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Mucoviscidosisban (cysticus fibrosis) az összes exocrin mirigy sűrű váladékot termel.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A mucoviscidosis (cysticus fibrosis) autoszomális-recesszív módon öröklődik.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Krónikus bronchitis gyakori a 45 év feletti dohányzó férfiaknál, de nőket is érinthet.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Extrinsic restriktív ventilációs zavarnál a hiba a légzőmozgásban van.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A sclerosis multiplex, Guillen-Barré szindróma intrinsic restriktív ventilációs zavart okoz.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> ARDS minden esetben tüdősérülés miatt következik be.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Atelectasiás tüdőterületek keletkezhetnek tartós ágyfekvés következtében.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Kis vérköri keringési zavart okozhat az aorta szűkülete.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Szénpor tartós belélegzése pneumocoinozist, antrakózist ookozhat.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Szénpor belélegzés miatt kialakuló azbesztózis diffúziós, keringési és restriktív zavart okoz.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Pneumonia kialakulhat tartós ágyfekvés következményében.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Primer pneumoniát okoz elsődlegesen a tüdőt károsító baktérium vagy vírus.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> PTX-ben előfordul helyi keringési zavar is, mert az összeesett tüdőfél nyomja az ereket.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Ventil PTX-ben a levegő ki tud jönni a pleura lemezei közül, de befelé már nem.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Empysemaban a plazma alpha1-antitripszin aktivitása csökken.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Emphysema gyakrabban fordul elő fúvós zenészek körében.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Légzőszervi megbetegedésekben hypoxiás hypoxia kialakulhat.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Nőknél gyakoribb az anémia, ami szállítási hypoxiát okozhat.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Ischaemiás hypoxiában az adott szerv keringése károsodik.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Kussmaul légzésmintázat kialakulhat metabolikus acidosis esetén.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Kussmaul típusú légzésmintázat kialakulhat metabolikus alkalózis esetén.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Gasping légzés kielégíti a szervezet oxygén igényét.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Asthma bronchiale jellegzetes légzésmintája a Biot-típusú légzésminta.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Alvási apnoe következtében kialakulhat magas vérnyomás, szívmegállás.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Kábítószer, drog túladagolásban kialakulhat Cheyne-Stokes (periodikus) légzés vagy apnoe.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Zsír embólia, pancreatitis és égés is okozhat ARDS-t.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+
+      {"question":"<b>Relációanalízis</b><br> Alvási apnoe nyugodt alvást eredményez, mert ilyenkor a légzőmozgásokban szünet áll be.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"D – az állítás hamis, az indoklás önmagában igaz"},
+      {"question":"<b>Relációanalízis</b><br> Apneuziás légzés alatt légzésszünet jelentkezik, mert a híd sérülése miatt belégzésben megáll a légzés.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Kussmaul típusú légzés kialakulhat cukorbetegség talaján hyperglikémiás kómában, mert ilyenkor metabolikus alkalózis alakul ki.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"C – az állítás önmagában igaz, az indoklás hamis"},
+      {"question":"<b>Relációanalízis</b><br> Keringési hypoxiában a vér O2 szintje normális, mert ilyenkor az adott szerv keringése károsodott.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Műtét utáni vérzés miatt kialakult hypoxia típusa hypoxiás hypoxia, mert a vér oxigénszállító kapacitása csökkent.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"D – az állítás hamis, az indoklás önmagában igaz"},
+      {"question":"<b>Relációanalízis</b><br> A pneumothorax keringési és restriktív légzési zavart is okoz, mert a tüdőfél nem tud tágulni, a tüdőfél öszenyomódik.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Nosocomiális úton pneumonia nem alakulhat ki, mert a kórokozók nem képesek szaporodni kórházon belül.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> Pneumocoinosis esetén a fertőzések száma csökken a tüdő tágulékonysága mellett, mert a tüdőben lerakódó szénpor rossz táptalaj a kórokozóknak.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> Azbezt belélegzése daganatos elváltozásokat, köhögést okoz, mert az azbeszt erősen rákkeltő hatású anyag.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Diffúzis zavarokhoz is sorolható az emphysema és a PTX, mert ilyenkor a légzőfelület nő.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"C – az állítás önmagában igaz, az indoklás hamis"},
+      {"question":"<b>Relációanalízis</b><br> Az asthma bronchiale restrictív ventilációs zavar, mert ilyenkor a légúti akadály miatt a FEV1 nő.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"D – az állítás hamis, az indoklás önmagában igaz"},
+      {"question":"<b>Relációanalízis</b><br> ARDS-ben kialakulhat a tüdőben diffúziós akadály, mert hyalin membrán növeli a diffúziós utat.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A sclerosis multiplex egy autoimmun mielin hüvely károsodás, mert Guillain-Barré syndromában is a mielin hüvely degenerálódik.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés"},
+      {"question":"<b>Relációanalízis</b><br> Súlyos gerincferdülés okozhat restriktív ventilációs zavart, mert a mellkasfal kitérése akadályozott.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A bronchitisnek akut és krónikus formája létezik, mert a bronchitisben megnő a thrombosis veszélye.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés"},
+      {"question":"<b>Relációanalízis</b><br> Amennyiben az apa és az anya is a cysticus fibrosis gén-t hordozza, a gyermek biztos hogy beteg lesz, mert a cysticus fibrosis autosomalis-domináns úton öröklődik.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> Inspirációs dyspnoe az asthma cardiale kezdeti tünete, mert asthma bronchiale alatt exspirációs dyspnoe alakul ki.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés"},
+      {"question":"<b>Relációanalízis</b><br> A kékes bőrszínt methemoglobinaemiának hívjuk, mert ilyenkor a deoxyHb >50g/l.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"D – az állítás hamis, az indoklás önmagában igaz"},
+      {"question":"<b>Relációanalízis</b><br> Produktív köhögéssel járhat a tüdőgyulladás, mert ilyenkor genny képződhet.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A dohányzók körében sokkal több a daganatos megbetegedés, mint a nem dohányzóknál, mert a dohányfüst rengeteg carcinogén anyagot tartalmaz.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"}
+    ];
+          
+    let questions = [];
+    let currentQuestion = 0;
+    let score = 0;
+    let timer;
+    let timeLeft = 60;
+    let selectedAnswer = "";
+    const userAnswers = [];
+
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const resultEl = document.getElementById("result");
+    const timerEl = document.getElementById("timer");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function startQuiz(numQuestions) {
+      let availableQuestions = allQuestions.map((q, idx) => ({ ...q, index: idx }));
+      let unusedQuestions = availableQuestions.filter(q => !usedQuestionIndexes_pszicho.includes(q.index));
+      let selectedQuestions = [...unusedQuestions];
+      
+      if (unusedQuestions.length < numQuestions) {
+        // Ha nincs elég új kérdés, engedjük, hogy a régiek közül is válogasson
+        // unusedQuestions = availableQuestions;
+        usedQuestionIndexes_pszicho = [];
+
+        let remainingCount = numQuestions - unusedQuestions.length;
+
+        // Régiekből pótol, amik még nem szerepelnek a kiválasztottak között
+        let remainingPool = availableQuestions.filter(q =>
+          !unusedQuestions.some(sq => sq.index === q.index)
+        );
+
+        let additionalQuestions = remainingPool.slice(0, remainingCount);
+        unusedQuestions = unusedQuestions.concat(additionalQuestions);
+      }
+      
+      questions = shuffleArray(unusedQuestions).slice(0, numQuestions);
+      
+      currentQuestion = 0;
+      score = 0;
+      userAnswers.length = 0;
+      quiz.style.display = "block";
+      resultEl.innerHTML = "";
+      restartBtn.style.display = "none";
+      showQuestion();
+    }
+
+    function shuffleArray(array) {
+      //return array.sort(() => Math.random() - 0.5);
+      for (let i = array.length - 1; i > 0; i--) {
+        // válassz véletlenszámot 0…i között
+        const j = Math.floor(Math.random() * (i + 1));
+        // csere
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function startTimer() {
+      timeLeft = 60;
+      timerEl.textContent = `Hátralévő idő: ${timeLeft} mp`;
+      timer = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `Hátralévő idő: ${timeLeft} mp`;
+        if (timeLeft === 0) {
+          clearInterval(timer);
+          handleNext();
+        }
+      }, 1000);
+    }
+
+    function showQuestion() {
+      clearInterval(timer);
+      startTimer();
+      selectedAnswer = "";
+      
+      const q = questions[currentQuestion];
+      questionEl.innerHTML = q.question;
+      answersEl.innerHTML = "";
+
+      let choicesToShow = q.choices;
+
+      // Igaz–Hamis kérdés felismerése
+      const isTrueFalse =
+        q.choices.length === 2 &&
+        q.choices.includes("Igaz") &&
+        q.choices.includes("Hamis");
+      
+      const isAsszociation = q.question.includes("Asszociáció")
+      const isMultipleChoices = q.question.includes("Többszörös választás")
+      const isRelationAnalysis = q.question.includes("Reláció analízis")
+      
+
+      // Csak akkor keverjük, ha NEM Igaz–Hamis
+      if (!isTrueFalse && !isAsszociation && !isMultipleChoices && !isRelationAnalysis) {
+        choicesToShow = [...q.choices].sort(() => Math.random() - 0.5);
+      }
+
+      choicesToShow.forEach(choice => {
+        const button = document.createElement("button");
+        button.textContent = choice;
+        button.onclick = () => handleAnswer(button, choice);
+        answersEl.appendChild(button);
+      });
+    }
+
+    function handleAnswer(button, selected) {
+      clearInterval(timer);
+      selectedAnswer = selected;
+      
+      if (selectedAnswer !== "") {
+        const correctAnswer = questions[currentQuestion].answer;
+        const currentQuestionIndex = questions[currentQuestion].index; // az allQuestions indexét megőrizzük
+        
+        if (selectedAnswer === correctAnswer) {
+          score++;
+          
+          // Itt azonnal mentjük, ha helyesen válaszolt
+          if (!usedQuestionIndexes_pszicho.includes(currentQuestionIndex)) {
+            usedQuestionIndexes_pszicho.push(currentQuestionIndex);
+            localStorage.setItem('usedQuestions_kortan_legzes_vizsga', JSON.stringify(usedQuestionIndexes_pszicho));
+          }
+        }
+        
+        userAnswers.push(selectedAnswer);
+      } else {
+        userAnswers.push(null);
+      }
+      
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+
+    function handleNext() {
+      userAnswers.push(null);
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      quiz.style.display = "none";
+      let percent = Math.round((score / questions.length) * 100);
+      let message = "";
+      if (percent >= 90) {
+        message = "Kiváló teljesítmény! 🎉";
+      } else if (percent >= 70) {
+        message = "Jó munka, csak így tovább! 👍";
+      } else {
+        message = "Több gyakorlás szükséges. 📚";
+      }
+      let reviewHtml = "<div class='review'>";
+      questions.forEach((q, index) => {
+        const correct = q.answer;
+        const user = userAnswers[index] || "Nincs válasz";
+        const resultClass = (user === correct) ? "correct" : "incorrect";
+        reviewHtml += `<div><strong>${index + 1}. ${q.question}</strong><br>` +
+                      `Saját válasz: <span class="${resultClass}">${user}</span><br>` +
+                      `Helyes válasz: <strong>${correct}</strong></div>`;
+      });
+      reviewHtml += "</div>";
+      resultEl.innerHTML = `Teszt vége!<br>Pontszám: ${score} / ${questions.length}<br>Teljesítmény: ${percent}%<br>${message}<br>${reviewHtml}`;
+      restartBtn.style.display = "inline-block";
+    }
+
+    restartBtn.onclick = () => {
+      const num = prompt("Hány kérdéssel szeretnél tesztelni?", "20");
+      const numQuestions = parseInt(num) || 20;
+      startQuiz(numQuestions);
+    };
+
+    const num = prompt("Hány kérdéssel szeretnél tesztelni?", "20");
+    const numQuestions = parseInt(num) || 20;
+    startQuiz(numQuestions);
+
+  </script>
+
+</body>
+</html>

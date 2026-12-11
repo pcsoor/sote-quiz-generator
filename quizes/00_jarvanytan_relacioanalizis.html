@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>Járványtan 2026 Vizsga Kvíz - Mondatkiegészítés</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 700px; margin: auto; background: #f2f2f2; }
+    h1 { text-align: center; color: #333; }
+    .question { margin-bottom: 20px; font-size: 22px; font-weight: bold; color: #444; }
+    .answers { display: flex; flex-direction: column; align-items: stretch; margin-bottom: 20px; }
+    .answer-item { display: flex; align-items: center; margin: 8px 0; padding: 12px; font-size: 18px; background: #fff; border: 2px solid #ccc; border-radius: 8px; transition: all 0.3s ease; cursor: pointer; }
+    .answer-item:hover { background: #e0f7fa; border-color: #00acc1; }
+    .answer-item.selected { background: #e0f7fa; border-color: #00acc1; }
+    .answer-item input[type="checkbox"] { margin-right: 12px; width: 20px; height: 20px; cursor: pointer; }
+    .answer-item label { cursor: pointer; flex: 1; }
+    #submitBtn { margin-top: 15px; padding: 12px 24px; font-size: 18px; background: #2196f3; color: white; border: none; border-radius: 8px; cursor: pointer; }
+    #submitBtn:hover { background: #1976d2; }
+    #submitBtn:disabled { background: #ccc; cursor: not-allowed; }
+    #timer { font-size: 20px; margin-bottom: 15px; color: #d32f2f; text-align: center; }
+    #result { font-size: 24px; margin-top: 30px; text-align: center; color: #333; }
+    .review { text-align: left; margin-top: 20px; }
+    .review div { margin-bottom: 15px; }
+    .correct { color: green; }
+    .incorrect { color: red; }
+    #restartBtn { margin-top: 20px; padding: 10px 20px; font-size: 18px; background: #2196f3; color: white; border: none; border-radius: 8px; cursor: pointer; }
+    #restartBtn:hover { background: #1976d2; }
+  </style>
+</head>
+<body>
+  <h1>Járványtan 2026 Vizsga Kvíz - Mondatkiegészítés</h1>
+  <div id="timer"></div>
+  <div id="quiz">
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+  </div>
+  <div id="result"></div>
+  <button id="restartBtn" style="display:none;">Teszt újra</button>
+
+  <script>
+    let usedQuestionIndexes_jarvanytan = JSON.parse(localStorage.getItem('usedQuestions_jarvanytan_vizsga')) || [];
+    
+    const allQuestions = Object.freeze([
+      {"question":"<p>Mondatkiegészítés</p><br> A járványügyi surveillance célja a fertőző betegségek … és … megfigyelése, értékelése.","choices":["A – megjelenésének","B – tendenciájának","C – kezelésének","D – gyógyításának"],"answer":["A","B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A védőoltások célja a fertőző betegségek … és ezáltal … .","choices":["A – megelőzése","B – győgyítása","C – gátlása","D – terjedésének csökkentése","E – diagnosztizálása"],"answer":["A","D"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Egy adott vakcina hatásosságát befolyásolja a kórokozó … és az immunrendszer …. .","choices":["A – virulenciája","B – szerotípusa","C – válaszkészsége","D – típusa","E – képessége"],"answer":["B","C"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A járványtan az orvostudomány azon ága, amely a fertőző betegségek … és … kutatja.","choices":["A – gyógyítását","B – keletkezését","C – terjedését","D – tüneteit","E – diagnosztikáját"],"answer":["B","C"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Egy betegség halálozási veszélyességét kifejező mutató a(z)…","choices":["A – …letalitás.","B – …incidencia.","C – …alap reprodukciós arány.","D – …mortalitás.","E – …kontagiozitási index."],"answer":["A"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Légúti terjedés során a … méretű fertőző aerosol-cseppek közvetítik a fertőző betegség kórokozóját.","choices":["A – 5 μm-nél nagyobb","B – 5 μm-nél kisebb","C – 10 μm-nél nagyobb","D – 1 cm-nél nagyobb","E – 0,5 μm-nél kisebb"],"answer":["B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A legionellosis forrása csak … lehet.","choices":["A – állat","B – víz","C – ember","D – rágcsáló","E – por"],"answer":["B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Az inaktivált (elölt) kórokozót tartalmazó vakcinák közé tartozik a(z) … elleni oltás.","choices":["A – kanyaró","B – tuberculosis","C – rotavírus","D – norovírus","E – influenza"],"answer":["E"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A gasztrointesztinális fertőző betegségek jellemző tünete a(z) … és a(z) … .","choices":["A – hasmenés","B – köhögés","C – hányás","D – fejfájás","E – ízületi fajdalom"],"answer":["A","C"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A calicivírusok minimális infektív dózisa …, és gyakran okoznak … járványokat.","choices":["A – magas","B – alacsony","C – elhúzódó","D – robbanásszerű"],"answer":["A","D"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Egy betegség gyakoriságát az expozíciónak kitett lakosság körében a(z) … fejezi ki.","choices":["A – …letalitás","B – …prevalencia.","C – …morbiditás.","D – …incidencia.","E – …mortalitás."],"answer":["D"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Passzív immunizálás során kész … juttatunk a szervezetbe.","choices":["A – kórokozót","B – antitestet","C – toxint","D – antigént","E – gyógyszert"],"answer":["B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A salmonellosis leggyakoribb terjedési módja a(z) …, és mivel anthropozoonosis, így az állatok is lehetnek … .","choices":["A – cseppfertőzés","B – élelmiszer általi terjedés","C – vektorokkal terjedés","D – fertőző források","E – terjedési módok"],"answer":["B","D"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A botulotoxin hatása révén gátolja a(z) … felszabadulását, ami súlyos … vezet.","choices":["A – adrenalin","B – noradrenalin","C – acetilkolin","D – lázhoz","E – bénuláshoz"],"answer":["C","E"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A giardiasis egyik jellemző tünete a … és … széklet.","choices":["A – véres","B – nyákos","C – zsíros","D – habos","E – sárga"],"answer":["C","D"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A surveillance során gyűjtött adatokat … és … szinten használják fel a megelőző intézkedések meghatározására.","choices":["A – egyéni","B – populációs","C – klinikai","D – társadalmi","E – szociológiai"],"answer":["B","D"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Az enterobiasisra jellemző a … viszketés és a … zavar.","choices":["A – végbéltáji","B – lázas","C – hányásos","D – endokrin","E – koncentráció"],"answer":["A","E"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A légúti fertőzések leggyakrabban … terjednek.","choices":["A – vérrel","B – kéz közvetítésével","C – cseppfertőzéssel","D – vektorokkal"],"answer":["C"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A kötelező védőoltások jogi alapját Magyarországon a(z) … biztosítja.","choices":["A – egészségügyről szóló törvény","B – járványügyet szabályozó miniszteri rendelet","C – módszertani levél","D – országos tisztifőorvosi utasítás","E – orvosszakmai protokoll"],"answer":["A"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A Neisseria meningitidis kórokozó forrása kizárólag … lehet.","choices":["A – állat","B – víz","C – ember","D – vektor","E – környezet"],"answer":["C"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A közösségi (populációs) immunitás azt jelenti, hogy a … arányú átoltottság révén a fertőzés terjedése … .","choices":["A – magas","B – alacsony","C – megáll","D – fokozódik"],"answer":["A","C"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A tuberculosis lappangási ideje … nap.","choices":["A – 1-2","B – 3-21","C – 30-90","D – 100-120","E – 180-200"],"answer":["B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Az altív surveillance során az adatokat … kutatják fel és gyűjtik össze, míg passzív surveillance során az esetet a(z) … jelentik.","choices":["A – önként jelentkezők","B – képzett népegészségügyi szakemberek","C – automatikusan","D – az egészségügyi szolgáltatók","E – a betegek"],"answer":["B","D"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Varicella megbetegedés esetén a beteg testén … stádiumú kiütések jelennek meg …","choices":["A – azonos","B – különböző","C – egyszerre","D – egymás után"],"answer":["B","C"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A hazai kötelező oltási rendszer része többek között a(z) … és a(z) … elleni védőoltás.","choices":["A – kanyaró","B – influenza","C – rotavírus","D – hepatitis C","E – torokgyík"],"answer":["A","E"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Az immunizációs kampányok célja a gyors, … arányú védőoltási lefedettség elérése.","choices":["A – alacsony","B – közepes","C – magas","D – kockázati","E – egyéni"],"answer":["C"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A hepatitis A fertőzés főként … úton terjed.","choices":["A – vérrel","B – feco-orális","C – légúti","D – indirekt"],"answer":["B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A hepatitis B vírus …, … és vertikális úton is terjedhet.","choices":["A – szexuális érintkezés útján","B – vektorok közvetítésével","C – levegőn keresztül","D – vérrel"],"answer":["A","D"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A részletes járványtan egy-egy fertőző betegségre jellemző … és a(z)… vizsgálatával foglalkozik.","choices":["A – lefolyásával","B – megelőzés","C – gyógyítás","D – kórokozó"],"answer":["A","B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A malária vektora a(z) … szúnyog.","choices":["A – Aedes","A – a kézmosásnak, kézfertőtlenítésnek","B – Anopheles","B – védőoltásoknak","C – Culex","C – szúnyoghálónak","D – vízhigiénének","D – ázsiai tigris745. Az enterális fertőzések megelőzésében kiemelt szerepe van a(z) …, a(z) … és a(z) … .","E – élelmiszerbiztonságnak"],"answer":["B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A vektorok lehetnek …, amelyekben a kórokozó csak passzívan van jelen, vagy …, amelyekben a kórokozó szaporodik vagy fejlődik.","choices":["A – mechanikai vektorok","B – biológiai vektorok","C – kémiai vektorok","D – járványos vektorok","E – kombinált vektorok"],"answer":["A","B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Az anthropozoonózisok terjedhetnek … és … útján is.","choices":["A – élelmiszer","B – cseppfertőzés","C – inokuláció","D – állati kontaktus"],"answer":["A","D"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A surveillance alapját a …, a … és a mikrobiológiai adatok képezik.","choices":["A – boncjegyzőkönyvek","B – fertőző beteg bejelentések","C – klinikai tünetek","D – szövettani minták","E – betegellátási költségek"],"answer":["B","C"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A DTPa vakcina három fertőző betegség ellen nyújt védelmet: diphteria, … és … .","choices":["A – tetanus","B – pertussis","C – kanyaró","D – poliomyelitis","E – mumpsz"],"answer":["A","B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A ciklicitás hátterében a lakosság … arányának változása áll.","choices":["A – fertőző","B – fogékony","C – elhunyt","D – gyógyult","E – immunhiányos"],"answer":["B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A cseppfertőzéssel terjedő fertőző betegségek közé tartozik a(z) … és a(z) … is.","choices":["A – tetanus","B – hepatitis A","C – influenza","D – hepatitis B","E – járványos agyhártyagyulladás"],"answer":["C","E"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A humán papillomavírus elleni védőoltás elsősorban a … megelőzésére szolgál.","choices":["A – fertőző májgyulladás","B – emlődaganat","C – prosztata-daganat","D – nemi szemölcs","E – méhnyakrák"],"answer":["E"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Az epidemiológia célja az egészséggel kapcsolatos állapotok és jelenségek …, valamint azok befolyásoló tényezőinek vizsgálata.","choices":["A – eloszlásának","B – gyógyításának","C – terjedésének","D – tüneteinek"],"answer":["A"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Élő, gyengített kórokozót tartalmazó oltások például a(z) … és a(z) … elleni vakcinák.","choices":["A – MMR","B – varicella","C – HPV","D – influenza"],"answer":["A","B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A járványtan az orvostudomány … ága, amely a fertőző betegségek megelőzésével is foglalkozik.","choices":["A – klinikai","B – közegészségtani","C – sebészeti","D – elméleti","E – laboratóriumi"],"answer":["B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A járványügyi tevékenység egyik fő célja a fertőző betegségek … és … .","choices":["A – felismerése","B – megelőzése","C – diagnosztizálása","D – gyógyítása","E – felszámolása"],"answer":["B","E"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A védőoltás beadásának ellenjavallatai lehetnek … vagy … jellegűek.","choices":["A – állandó","B – ideiglenes","C – örökletes","D – akut","E – életveszélyes"],"answer":["A","B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Az általános járványtan minden fertőző betegségre, illetve a fertőző betegségek nagyobb csoportjaira érvényes … és … alapelvekkel foglalkozik.","choices":["A – törvényszerűségekkel","B – gyógymódokkal","C – diagnózissal","D – tünetekkel","E – megelőzési"],"answer":["A","E"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A fertőző betegségek kórokozói közé tartoznak a baktériumok, vírusok, … és … .","choices":["A – levegő","B – talaj","C – gombák","D – víz","E – paraziták"],"answer":["C","E"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Fertőzés során a kórokozó …, … és szaporodik a szervezetben.","choices":["A – behatol","B – megtelepszik","C – kijut","D – elpusztul"],"answer":["A","B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A surveillance-rendszerek adatai alapján történhet a(z) … tervezése.","choices":["A – járványok","B – prevenciós intézkedések","C – kampányok","D – egészségügyi reformok"],"answer":["B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Az MMR vakcina védelmet nyújt a …, a … és a … ellen.","choices":["A – bárányhimlő","B – rózsahimlő","C – járványos fültőmirigy-gyulladás","D – fertőző májgyulladás","E – kanyaró"],"answer":["B","C","E"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Cseppfertőzés során a … méretű cseppek közvetítik a fertőző betegség kórokozóját.","choices":["A – 5 μm-nél nagyobb","B – 5 μm-nél kisebb","C – 10 μm-nél nagyobb","D – 1 cm-nél nagyobb","E – 0,5 μm-nél kisebb"],"answer":["A"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A fertőző betegség lefolyásának első szakasza a …, amelyben a beteg már … lehet.","choices":["A – lappangási idő","B – klinikai szakasz","C – prodromális szakasz","D – fertőző","E – gyógyult"],"answer":["A","D"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Járvány esetén a védőoltások kötelező alkalmazása … intézkedésnek minősül.","choices":["A – fakultatív","B – gyógyító","C – járványügyi","D – terápiás","E – szűrési"],"answer":["C"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A fertőző forrás az a közeg vagy szervezet, ahonnan a kórokozó a … szervezetbe jut.","choices":["A – rezervoár","B – fogékony","C – hordozó","D – gyógyult","E – köztigazda"],"answer":["B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A … a kórokozó természetes élőhelye, ahol tartósan fennmaradhat, de nem feltétlenül okoz megbetegedést.","choices":["A – fertőző forrás","B – fertőzött személy","C – rezervoár","D – vektor","E – kórokozó hordozó"],"answer":["C"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A közvetlen (direkt) terjedés során a kórokozó … közeg igénybevétele nélkül jut át a fertőző forrásból a fogékony szervezetbe.","choices":["A – élő","B – élettelen","C – közvetítő","D – mechanikai","E – vektor"],"answer":["C"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Az expozíció kimenetele lehet … fertőzés, tünetes fertőző betegség, vagy akár … is.","choices":["A – inapparens","B – gyógyulás","C – halál","D – infektivitás","E – virulencia"],"answer":["A","C"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A surveillance nem csak a betegségek követésére, hanem a(z) … értékelésére is alkalmas.","choices":["A – terápiás eljárások","B – megelőzési stratégiák","C – diagnosztikai módszerek","D – szűrőprogramok","E – egészségügyi finanszírozás"],"answer":["B"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A szezonalitás azt jelenti, hogy bizonyos betegségek … évszakokban fordulnak elő nagyobb esetszámban.","choices":["A – véletlenszerű","B – ciklikus","C – meghatározott","D – kiszámíthatatlan"],"answer":["C"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A surveillance célja a fertőző betegségek …, tendenciáinak nyomon követése és a megelőző intézkedések tervezése.","choices":["A – gyógyításának","B – kezelésének","C – előfordulásának","D – terjedésének"],"answer":["C"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A védőoltás beadása előtt kötelező az oltandó személy … vizsgálata.","choices":["A – laboratóriumi","B – immunológiai","C – egészségi állapotának","D – pszichés","E – kardiológiai"],"answer":["C"]},
+      {"question":"<p>Mondatkiegészítés</p><br> A surveillance során észlelt … esetek korai jelzést adhatnak egy kialakuló járványról.","choices":["A – sporadikus","B – szentinel","C – egyedi","D – eltérő","E – halmozódó"],"answer":["E"]},
+      {"question":"<p>Mondatkiegészítés</p><br> Aktív immunizálás során … juttatunk a szervezetbe.","choices":["A – kórokozót","B – antitestet","C – toxint","D – antigént","E – gyógyszert"],"answer":["D"]},
+    ]);
+          
+    let questions = [];
+    let currentQuestion = 0;
+    let score = 0;
+    let timer = null;
+    let timeLeft = 60;
+    let selectedAnswers = [];
+    const userAnswers = [];
+    let isProcessingAnswer = false;
+
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const resultEl = document.getElementById("result");
+    const timerEl = document.getElementById("timer");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function startQuiz(numQuestions) {
+      let availableQuestions = allQuestions.map((q, idx) => {
+        const clonedQuestion = {
+          ...q,
+          index: idx,
+          choices: [...q.choices],
+          answer: Array.isArray(q.answer) 
+            ? [...q.answer].sort() 
+            : parseCorrectAnswers(q.answer)
+        };
+        return clonedQuestion;
+      });
+      
+      let unusedQuestions = availableQuestions.filter(q => !usedQuestionIndexes_jarvanytan.includes(q.index));
+      
+      if (unusedQuestions.length < numQuestions) {
+        usedQuestionIndexes_jarvanytan = [];
+        let remainingCount = numQuestions - unusedQuestions.length;
+        let remainingPool = availableQuestions.filter(q =>
+          !unusedQuestions.some(sq => sq.index === q.index)
+        );
+        let additionalQuestions = remainingPool.slice(0, remainingCount);
+        unusedQuestions = unusedQuestions.concat(additionalQuestions);
+      }
+      
+      questions = shuffleArray([...unusedQuestions]).slice(0, numQuestions);
+      
+      currentQuestion = 0;
+      score = 0;
+      userAnswers.length = 0;
+      isProcessingAnswer = false;
+      quiz.style.display = "block";
+      resultEl.innerHTML = "";
+      restartBtn.style.display = "none";
+      showQuestion();
+    }
+
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function parseCorrectAnswers(answerString) {
+      let answerPart = answerString.split(/[–-]/)[0].trim();
+      answerPart = answerPart.replace(/és|és az|és a/gi, ',');
+      const letters = answerPart.match(/\b[A-Z]\b/g) || [];
+      return [...new Set(letters)].sort();
+    }
+
+    function extractChoiceLetter(choice) {
+      const match = choice.match(/^([A-Z])\s*[–-]/);
+      return match ? match[1] : null;
+    }
+    
+    function choicesHaveLetterPrefixes(choices) {
+      return choices.every(choice => extractChoiceLetter(choice) !== null);
+    }
+
+    function startTimer() {
+      timeLeft = 60;
+      timerEl.textContent = `Hátralévő idő: ${timeLeft} mp`;
+      timer = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `Hátralévő idő: ${timeLeft} mp`;
+        if (timeLeft === 0) {
+          clearInterval(timer);
+          timer = null;
+          if (!isProcessingAnswer) {
+            handleTimeout();
+          }
+        }
+      }, 1000);
+    }
+
+    function showQuestion() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      startTimer();
+      selectedAnswers = [];
+      
+      const q = questions[currentQuestion];
+      questionEl.innerHTML = q.question;
+      answersEl.innerHTML = "";
+
+      let choicesToShow = [...q.choices];
+
+      const isTrueFalse =
+        q.choices.length === 2 &&
+        q.choices.includes("Igaz") &&
+        q.choices.includes("Hamis");
+      
+      const isAsszociation = q.question.includes("Asszociáció");
+      const isMultipleChoices = q.question.includes("Többszörös választás");
+      const isRelationAnalysis = q.question.includes("Reláció analízis");
+      const hasLetterPrefixes = choicesHaveLetterPrefixes(q.choices);
+
+      if (!isTrueFalse && !isAsszociation && !isMultipleChoices && !isRelationAnalysis && !hasLetterPrefixes) {
+        choicesToShow = shuffleArray([...q.choices]);
+      }
+
+      choicesToShow.forEach((choice, index) => {
+        const answerItem = document.createElement("div");
+        answerItem.className = "answer-item";
+        
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.id = `choice-${index}`;
+        checkbox.value = choice;
+        checkbox.onchange = () => {
+          if (checkbox.checked) {
+            selectedAnswers.push(choice);
+            answerItem.classList.add("selected");
+          } else {
+            selectedAnswers = selectedAnswers.filter(a => a !== choice);
+            answerItem.classList.remove("selected");
+          }
+        };
+        
+        const label = document.createElement("label");
+        label.htmlFor = `choice-${index}`;
+        label.textContent = choice;
+        
+        answerItem.appendChild(checkbox);
+        answerItem.appendChild(label);
+        
+        answerItem.onclick = (e) => {
+          if (e.target !== checkbox && e.target !== label) {
+            checkbox.checked = !checkbox.checked;
+            checkbox.dispatchEvent(new Event('change'));
+          }
+        };
+        
+        answersEl.appendChild(answerItem);
+      });
+
+      const submitBtn = document.createElement("button");
+      submitBtn.id = "submitBtn";
+      submitBtn.textContent = "Válasz beküldése";
+      submitBtn.onclick = () => handleAnswer();
+      answersEl.appendChild(submitBtn);
+    }
+
+    function handleAnswer() {
+      if (isProcessingAnswer) return;
+      isProcessingAnswer = true;
+      
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      
+      const q = questions[currentQuestion];
+      const correctLetters = Array.isArray(q.answer) ? [...q.answer].sort() : [q.answer];
+      const selectedLetters = selectedAnswers
+        .map(choice => extractChoiceLetter(choice))
+        .filter(letter => letter !== null)
+        .sort();
+      
+      const isCorrect = JSON.stringify(selectedLetters) === JSON.stringify(correctLetters);
+      
+      if (isCorrect) {
+        score++;
+        if (!usedQuestionIndexes_jarvanytan.includes(q.index)) {
+          usedQuestionIndexes_jarvanytan.push(q.index);
+          localStorage.setItem('usedQuestions_jarvanytan_vizsga', JSON.stringify(usedQuestionIndexes_jarvanytan));
+        }
+      }
+      
+      const userAnswerString = selectedLetters.length > 0 
+        ? selectedLetters.join(", ") 
+        : "Nincs válasz";
+      userAnswers.push(userAnswerString);
+      
+      currentQuestion++;
+      isProcessingAnswer = false;
+      
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+
+    function handleTimeout() {
+      if (isProcessingAnswer) return;
+      isProcessingAnswer = true;
+      
+      const q = questions[currentQuestion];
+      userAnswers.push("Időtúllépés");
+      
+      if (!usedQuestionIndexes_jarvanytan.includes(q.index)) {
+        usedQuestionIndexes_jarvanytan.push(q.index);
+        localStorage.setItem('usedQuestions_jarvanytan_vizsga', JSON.stringify(usedQuestionIndexes_jarvanytan));
+      }
+      
+      currentQuestion++;
+      isProcessingAnswer = false;
+      
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      timerEl.textContent = "";
+      
+      quiz.style.display = "none";
+      let percent = Math.round((score / questions.length) * 100);
+      let message = "";
+      if (percent >= 90) {
+        message = "Kiváló teljesítmény! 🎉";
+      } else if (percent >= 70) {
+        message = "Jó munka, csak így tovább! 👍";
+      } else {
+        message = "Több gyakorlás szükséges. 📚";
+      }
+      let reviewHtml = "<div class='review'>";
+      questions.forEach((q, index) => {
+        const correct = Array.isArray(q.answer) ? q.answer.join(", ") : q.answer;
+        const user = userAnswers[index] || "Nincs válasz";
+        
+        let resultClass;
+        if (user === correct) {
+          resultClass = "correct";
+        } else if (user === "Időtúllépés") {
+          resultClass = "incorrect";
+        } else {
+          resultClass = "incorrect";
+        }
+        
+        reviewHtml += `<div><strong>${index + 1}. ${q.question}</strong><br>` +
+                      `Saját válasz: <span class="${resultClass}">${user}</span><br>` +
+                      `Helyes válasz: <strong>${correct}</strong></div>`;
+      });
+      reviewHtml += "</div>";
+      resultEl.innerHTML = `Teszt vége!<br>Pontszám: ${score} / ${questions.length}<br>Teljesítmény: ${percent}%<br>${message}<br>${reviewHtml}`;
+      restartBtn.style.display = "inline-block";
+    }
+
+    restartBtn.onclick = () => {
+      const num = prompt("Hány kérdéssel szeretnél tesztelni?", "20");
+      const numQuestions = parseInt(num) || 20;
+      startQuiz(numQuestions);
+    };
+
+    const num = prompt("Hány kérdéssel szeretnél tesztelni?", "20");
+    const numQuestions = parseInt(num) || 20;
+    startQuiz(numQuestions);
+
+  </script>
+
+</body>
+</html>

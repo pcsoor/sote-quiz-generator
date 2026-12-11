@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>Kortan tápcsatorna 2025 Vizsga Kvíz</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 700px; margin: auto; background: #f2f2f2; }
+    h1 { text-align: center; color: #333; }
+    .question { margin-bottom: 20px; font-size: 22px; font-weight: bold; color: #444; }
+    .answers { display: flex; flex-direction: column; align-items: stretch; margin-bottom: 20px; }
+    .answers button { margin: 8px 0; padding: 12px; font-size: 18px; cursor: pointer; background: #fff; border: 2px solid #ccc; border-radius: 8px; transition: all 0.3s ease; }
+    .answers button:hover { background: #e0f7fa; border-color: #00acc1; }
+    .answers button.selected { background: #00acc1; color: white; border-color: #007c91; }
+    #timer { font-size: 20px; margin-bottom: 15px; color: #d32f2f; text-align: center; }
+    #result { font-size: 24px; margin-top: 30px; text-align: center; color: #333; }
+    .review { text-align: left; margin-top: 20px; }
+    .review div { margin-bottom: 15px; }
+    .correct { color: green; }
+    .incorrect { color: red; }
+    #restartBtn { margin-top: 20px; padding: 10px 20px; font-size: 18px; background: #2196f3; color: white; border: none; border-radius: 8px; cursor: pointer; }
+    #restartBtn:hover { background: #1976d2; }
+  </style>
+</head>
+<body>
+
+  <h1>Kortan tápcsatorna 2025 Vizsga Kvíz</h1>
+  <div id="timer"></div>
+  <div id="quiz">
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+  </div>
+  <div id="result"></div>
+  <button id="restartBtn" style="display:none;">Teszt újra</button>
+
+  <script>
+    let usedQuestionIndexes_pszicho = JSON.parse(localStorage.getItem('usedQuestions_kortan_tapcsatorna_vizsga')) || [];
+    const allQuestions = [
+      {"question":"<b>Egyszerű választás</b><br> Melyik állítás jellemző az obesitas hyperplasiás formájára?","choices":["Felnőttkorban kezdődik","A zsírsejtek mérete nő","Csak a test centrális részére korlátozódik","A zsírsejtek száma nő","Mindig hormonális eredetű"],"answer":"A zsírsejtek száma nő"},
+      {"question":"<b>Egyszerű választás</b><br> A metabolikus szindróma vezető komponense:","choices":["Hyperthyreosis","Perifériás neuropathia","Viszcerális típusú elhízás","Magas HDL-szint","Hypotensio"],"answer":"Viszcerális típusú elhízás"},
+      {"question":"<b>Egyszerű választás</b><br> Marasmus esetén melyik állítás igaz?","choices":["Kifejezett ödéma","A fehérjehiány nagyobb, mint az energiahiány","Testi fehérjék nagymértékű fogyása jellemző","Csak gyermekkorban fordul elő","A zsírtartalékok nem csökkennek"],"answer":"Testi fehérjék nagymértékű fogyása jellemző"},
+      {"question":"<b>Egyszerű választás</b><br> A fenilketonuriára jellemző:","choices":["Homogentizinsav-oxidáz hiány","A vizelet fekete színű","A fenilalanin–tirozin átalakulás gátolt","Nem okoz neurológiai károsodást","Vérben a fenilalanin szintje alacsony"],"answer":"A fenilalanin–tirozin átalakulás gátolt"},
+      {"question":"<b>Egyszerű választás</b><br> Jávorszirup-betegségben melyik aminosav-anyagcsere károsodik?","choices":["Fenilalanin","Tirozin","Elágazó láncú aminosavak (LEU, ILE, VAL)","Triptofán","Metionin"],"answer":"Elágazó láncú aminosavak (LEU, ILE, VAL)"},
+      {"question":"<b>Egyszerű választás</b><br> A galactosaemia következménye lehet:","choices":["Kóma, mert a fruktóz nem bomlik le","Hemolízis, májcirrhosis, szemkárosodás","Hyperinsulinaemia","Végtagödéma","Ketoacidózis"],"answer":"Hemolízis, májcirrhosis, szemkárosodás"},
+      {"question":"<b>Egyszerű választás</b><br> A hypercholesterinaemiára jellemző:","choices":["HDL-szint magas","LDL-receptorok száma csökken","Mindig másodlagos eredetű","Pancreatitis alakul ki","A trigliceridszint mindig normális"],"answer":"LDL-receptorok száma csökken"},
+      {"question":"<b>Egyszerű választás</b><br> A köszvény kialakulásának fő oka:","choices":["Csökkent LDL-szint","Hyperurikaemia","Magas vérnyomás","Hypocalcaemia","Hyperinsulinaemia"],"answer":"Hyperurikaemia"},
+      {"question":"<b>Egyszerű választás</b><br> Anorexia nervosára jellemző:","choices":["Fokozott étvágy","Betegségbelátás megléte","Alapanyagcsere nő","Kortizolszint emelkedik","Hyperthyreosis alakul ki"],"answer":"Kortizolszint emelkedik"},
+      {"question":"<b>Egyszerű választás</b><br> Bulimiára jellemző:","choices":["Jelentős tartós testsúlycsökkenés","Fokozott pepszinelválasztás miatti anorexia","A nyelőcső és a fogzománc károsodása","Minden esetben életveszélyes dehydratio","Csak férfiaknál fordul elő"],"answer":"A nyelőcső és a fogzománc károsodása"},
+      {"question":"<b>Egyszerű választás</b><br> Ileus esetén melyik NEM igaz?","choices":["Mechanikus formája lehet","Hányás → hypovolaemia alakulhat ki","A paralyticus formában a perisztaltika fokozott","Peritonitis okozhatja","Görcsös fájdalom jellemző lehet"],"answer":"A paralyticus formában a perisztaltika fokozott"},
+      {"question":"<b>Egyszerű választás</b><br> Colitis ulcerosára jellemző:","choices":["A bélfal teljes vastagságára kiterjed","Polipképződés és carcinoma veszélye nő","Főleg a nyelőcső érintett","Nem okoz vérzést","Mindig Helicobacter pylori okozza"],"answer":"Polipképződés és carcinoma veszélye nő"},
+      {"question":"<b>Egyszerű választás</b><br> Crohn-betegségre jellemző:","choices":["Csak a rectum érintett","Felületes nyálkahártya gyulladás","Bélfal teljes vastagságára kiterjed","Soha nem okoz bélelzáródást","Nem jár extraintestinalis tünetekkel"],"answer":"Bélfal teljes vastagságára kiterjed"},
+      {"question":"<b>Egyszerű választás</b><br> Hypaciditas következménye:","choices":["Hyperkalaemia","Pepszinogén aktiválódása fokozódik","Bakteriosztatikus hatás csökken","B12-vitamin felszívódása nő","HCl túltermelés alakul ki"],"answer":"Bakteriosztatikus hatás csökken"},
+      {"question":"<b>Egyszerű választás</b><br> Hyperaciditas oka lehet:","choices":["Addison-kór","Hypothyreosis","Zollinger–Ellison-szindróma","Intrinsic faktor hiánya","Sjögren-szindróma"],"answer":"Zollinger–Ellison-szindróma"},
+      {"question":"<b>Egyszerű választás</b><br> A gyomorfekély leggyakoribb rizikótényezője:","choices":["Hyperthyreosis","Helicobacter pylori fertőzés","Magas fehérjebevitel","Fokozott nyáktermelés","Hypoglykaemia"],"answer":"Helicobacter pylori fertőzés"},
+      {"question":"<b>Egyszerű választás</b><br> Ulcus duodeni gyakran társul:","choices":["A vércsoport B-hez","Zollinger–Ellison-szindrómához","Hypaciditáshoz","Autoimmun gastritishez","Fehérjehiányhoz"],"answer":"Zollinger–Ellison-szindrómához"},
+      {"question":"<b>Egyszerű választás</b><br> Malabszorpciós szindróma esetén:","choices":["Fehérjehiány → oedema","Zsír felszívódása fokozott","K-vitamin szint nő","A-vitamin többlet alakul ki","B12-felszívódás nő"],"answer":"Fehérjehiány → oedema"},
+      {"question":"<b>Egyszerű választás</b><br> Laktózintoleranciára jellemző:","choices":["Laktáz aktivitás fokozott","Tejcukor okozta ozmotikus hasmenés","Immunmediált gluténérzékenység","Zsírmalabszorpció","Hypergastrinaemia"],"answer":"Tejcukor okozta ozmotikus hasmenés"},
+      {"question":"<b>Egyszerű választás</b><br> Coeliakia esetén:","choices":["A laktáz enzim hiányzik","A bélnyálkahártya ép marad","A glutén gliadin komponense vált ki reakciót","Nem okoz steatorrhoeát","A bélbolyhok megnyúlnak"],"answer":"A glutén gliadin komponense vált ki reakciót"},
+      {"question":"<b>Egyszerű választás</b><br> Alkoholos májkárosodásra jellemző:","choices":["Csak napi 150 g alkohol okoz károsodást","A zsírmáj irreverzibilis","Nők érzékenyebbek, kisebb adag is káros","Hepatitis nem alakulhat ki","A máj mérete mindig csökken"],"answer":"Nők érzékenyebbek, kisebb adag is káros"},
+      {"question":"<b>Egyszerű választás</b><br> Steatosis hepatis:","choices":["A májsejtekben zsírfelhalmozódás","Visszafordíthatatlan folyamat","Nem okozhat májmegnagyobodást","Csak genetikai eredet","Májzsugorba mindig átmegy"],"answer":"A májsejtekben zsírfelhalmozódás"},
+      {"question":"<b>Egyszerű választás</b><br> Hepatitis B:","choices":["Fekál-orális terjedés","Nem válik krónikussá","Lappangási ideje hosszú: 1–6 hónap","Csak gyermekekben fordul elő","Nem okoz májrákot"],"answer":"Lappangási ideje hosszú: 1–6 hónap"},
+      {"question":"<b>Egyszerű választás</b><br> A hányás következménye:","choices":["Hyperkalaemia","Acidózis","Alkalózis","Hypervolaemia","Vérnyomásemelkedés"],"answer":"Alkalózis"},
+      {"question":"<b>Egyszerű választás</b><br> Irritábilis bél szindrómára jellemző:","choices":["Folyamatos fekélyek jelenléte","Pszichoszomatikus tényezők szerepe","Fekélyes vérzés a colonban","Állandó hasmenés","Epesavhiány"],"answer":"Pszichoszomatikus tényezők szerepe"},
+      {"question":"<b>Egyszerű választás</b><br> Oesophagusvarix oka:","choices":["Hyperthyreosis","Portális hypertensio","Hypocalcaemia","GERD","Nyelőcső atónia"],"answer":"Portális hypertensio"},
+      {"question":"<b>Egyszerű választás</b><br> Pylorus stenosisra jellemző:","choices":["Felnőttkori betegség","Acidózis","Sugárhányás csecsemőkben","Hypokalaemia hiánya","A pylorus túlságosan laza"],"answer":"Sugárhányás csecsemőkben"},
+
+      {"question":"<b>Egyszerű hibakutatás</b><br> Az anorexia nervosa","choices":["Súlyos testtömegcsökkenéssel jár","Gyakran amenorrhoeát okoz","Fokozott ösztrogéntermelés jellemzi","Immundeficienciához vezethet"],"answer":"Fokozott ösztrogéntermelés jellemzi"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> A bulimiára jellemző","choices":["Falási epizódok","Akaratlagos hánytatás","A fogzománc károsodása","Magas alapanyagcsere"],"answer":"Magas alapanyagcsere"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> A GERD-re jellemző","choices":["A cardia elégtelenül zár","Nyelőcsőfekélyt okozhat","A nyelőcső szűkületét okozhatja","A pylorus tónusfokozódásával jár"],"answer":"A pylorus tónusfokozódásával jár"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> A hasmenés szekretoros típusának oka:","choices":["Epesavak fokozott jelenléte","GI hormonok emelkedése","Patogén baktériumfertőzés","Keringéscsökkenés"],"answer":"Patogén baktériumfertőzés"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> A megacolon congenitum","choices":["Az Auerbach-plexus hiánya okozza","Funkcionális bélelzáródást eredményez","Csak a vékonybelet érinti","Székrekedés és vizes hasmenés váltakozhat"],"answer":"Csak a vékonybelet érinti"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> Az ileus mechanikus formájára jellemző:","choices":["A béltartalom pangása","Béltágulat alakul ki az elzáródás felett","Ischaemia alakulhat ki","Peritonitis mindig jelen van"],"answer":"Peritonitis mindig jelen van"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> A hányás következménye","choices":["Hypokalaemia kialakulhat","Exsiccosis jöhet létre","Alkalózis jellemző","Hypervolaemia jellemző"],"answer":"Hypervolaemia jellemző"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> A szekunder hyperlipidaemia oka","choices":["Nephrosis szindróma","Hypothyreosis","Alultápláltság","Alkoholizmus"],"answer":"Alultápláltság"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> A hypercholesterinaemiára jellemző:","choices":["LDL-receptorok számának csökkenése miatt alakulhat ki","Korai atherosclerosishoz vezethet","HDL-szint növekedése jellemző","Öröklődő forma is létezik"],"answer":"HDL-szint növekedése jellemző"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> A Kwashiorkorra jellemző:","choices":["Ödéma","Hypoproteinaemia","Zsírmáj","Magas fehérjebevitel"],"answer":"Magas fehérjebevitel"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> A fenilketonuriára jellemző","choices":["A fenilalanin-hidroxiláz enzim hibás","A vérben fenilalanin halmozódik fel","Kezelés nélkül szellemi retardációhoz vezet","A tirozin koncentráció nő a vérben"],"answer":"A tirozin koncentráció nő a vérben"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> A jávorfaszirup betegségre jellemző:","choices":["Elágazó láncú aminosavak lebomlása károsodik","A vizelet édeskés szagú","A BCKD enzim komplex hibás","Csak felnőttkorban jelentkezik"],"answer":"Csak felnőttkorban jelentkezik"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> A laktóz intoleranciára igaz:","choices":["A laktáz enzim hiánya okozza","Örökletes vagy szerzett lehet","A laktózt baktériumok fermentálják","A beteg vércukorszintje evés után jelentősen nő"],"answer":"A beteg vércukorszintje evés után jelentősen nő"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> Mi jellemző a coeliakiára?","choices":["Gliadin lebontási zavar","Bélboholy atrophia","Steatorrhoea","Hyperaciditas"],"answer":"Hyperaciditas"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> Mi az oka a hyperaciditasnak?","choices":["Paraszimpatikus túlsúly","Stressz","Hisztaminszint csökkenése","Zollinger–Ellison szindróma"],"answer":"Hisztaminszint csökkenése"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> A Helicobacter pylori:","choices":["Ureázt termel","A gyomor pH-ját csökkenti","A gasztrintermelést fokozza","Nyálkahártya károsodást okozhat"],"answer":"A gyomor pH-ját csökkenti"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> Az ulcus duodeni:","choices":["Gyakran H. pylori okozza","Étkezés után jelentkező fájdalom jellemzi","Reflux okozza kizárólag","0 vércsoport hajlamosít"],"answer":"Reflux okozza kizárólag"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> Az obesitas:","choices":["Lehet hyperplasiás vagy hypertrophiás","Android típus férfiaknál gyakoribb","Soha nem jár metabolikus szindrómával","Leptinrezisztencia szerepet játszhat"],"answer":"Soha nem jár metabolikus szindrómával"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> A diabetes mellitus jellemzője:","choices":["Ketontestek felszaporodhatnak","Laktát-acidózis mindig kialakul","Hyperglikaemia jellemző","Polyuria kialakulhat"],"answer":"Laktát-acidózis mindig kialakul"},
+      {"question":"<b>Egyszerű hibakutatás</b><br> A máj steatosisa:","choices":["Reverzibilis állapot lehet","A máj triglicerid-tartalma nő","Alkohol fogyasztása fokozza","Soha nem vezet cirrhosishoz"],"answer":"Soha nem vezet cirrhosishoz"},
+
+      {"question":"<b>Társítás: Étkezési zavarok</b><br> Jellemző rá a falási roham és az azt követő hányás.","choices":["Anorexia nervosa","Bulimia nervosa","Mindkettő","Egyik sem"],"answer":"Bulimia nervosa"},
+      {"question":"<b>Társítás: Étkezési zavarok</b><br> Lelki eredetű étkezési zavar.","choices":["Anorexia nervosa","Bulimia nervosa","Mindkettő","Egyik sem"],"answer":"Mindkettő"},
+      {"question":"<b>Társítás: Étkezési zavarok</b><br> Amenorrhoea gyakran kialakul.","choices":["Anorexia nervosa","Bulimia nervosa","Mindkettő","Egyik sem"],"answer":"Anorexia nervosa"},
+      {"question":"<b>Társítás: Étkezési zavarok</b><br> A testtömeg rendszerint normális.","choices":["Anorexia nervosa","Bulimia nervosa","Mindkettő","Egyik sem"],"answer":"Bulimia nervosa"},
+      {"question":"<b>Társítás: Étkezési zavarok</b><br> Jellemző a betegségtudat hiánya.","choices":["Anorexia nervosa","Bulimia nervosa","Mindkettő","Egyik sem"],"answer":"Anorexia nervosa"},
+      {"question":"<b>Társítás: Étkezési zavarok</b><br> Nyálmirigyek gyulladása is előfordulhat.","choices":["Anorexia nervosa","Bulimia nervosa","Mindkettő","Egyik sem"],"answer":"Bulimia nervosa"},
+      {"question":"<b>Társítás: Étkezési zavarok</b><br> Súlyos elektrolitvesztés és exsiccosis veszélye áll fenn.","choices":["Anorexia nervosa","Bulimia nervosa","Mindkettő","Egyik sem"],"answer":"Mindkettő"},
+      {"question":"<b>Társítás: Étkezési zavarok</b><br> A testképzavar nem jellemző.","choices":["Anorexia nervosa","Bulimia nervosa","Mindkettő","Egyik sem"],"answer":"Egyik sem"},
+      {"question":"<b>Társítás: Étkezési zavarok</b><br> A szívfrekvencia csökken.","choices":["Anorexia nervosa","Bulimia nervosa","Mindkettő","Egyik sem"],"answer":"Anorexia nervosa"},
+      {"question":"<b>Társítás: Étkezési zavarok</b><br> A nyelőcső gyakran sérül.","choices":["Anorexia nervosa","Bulimia nervosa","Mindkettő","Egyik sem"],"answer":"Bulimia nervosa"},
+      {"question":"<b>Társítás: Bélbetegségek</b><br> Idős korban, rostszegény étrend mellett gyakori.","choices":["Diverticulosis","Megacolon congenitum (Hirschprung-betegség)","Mindkettő","Egyik sem"],"answer":"Diverticulosis"},
+      {"question":"<b>Társítás: Bélbetegségek</b><br> A vastagbél izomzatának rendellenessége okozza.","choices":["Diverticulosis","Megacolon congenitum (Hirschprung-betegség)","Mindkettő","Egyik sem"],"answer":"Mindkettő"},
+      {"question":"<b>Társítás: Bélbetegségek</b><br> Auerbach-plexus hiány áll a hátterében.","choices":["Diverticulosis","Megacolon congenitum (Hirschprung-betegség)","Mindkettő","Egyik sem"],"answer":"Megacolon congenitum (Hirschprung-betegség)"},
+      {"question":"<b>Társítás: Bélbetegségek</b><br> Kezdetben székrekedéssel járhat.","choices":["Diverticulosis","Megacolon congenitum (Hirschprung-betegség)","Mindkettő","Egyik sem"],"answer":"Mindkettő"},
+      {"question":"<b>Társítás: Bélbetegségek</b><br> Gyulladásos szövődményei is lehetnek.","choices":["Diverticulosis","Megacolon congenitum (Hirschprung-betegség)","Mindkettő","Egyik sem"],"answer":"Mindkettő"},
+      {"question":"<b>Társítás: Bélbetegségek</b><br> Típusosan a rectum proximális részén alakul ki.","choices":["Diverticulosis","Megacolon congenitum (Hirschprung-betegség)","Mindkettő","Egyik sem"],"answer":"Megacolon congenitum (Hirschprung-betegség)"},
+      {"question":"<b>Társítás: Bélbetegségek</b><br> Csecsemőknél diagnosztizálható.","choices":["Diverticulosis","Megacolon congenitum (Hirschprung-betegség)","Mindkettő","Egyik sem"],"answer":"Megacolon congenitum (Hirschprung-betegség)"},
+      {"question":"<b>Társítás: Bélbetegségek</b><br> Hasmenés nem jellemző rá.","choices":["Diverticulosis","Megacolon congenitum (Hirschprung-betegség)","Mindkettő","Egyik sem"],"answer":"Egyik sem"},
+      {"question":"<b>Társítás: Bélbetegségek</b><br> Nyálkahártya sérvszerű kitüremkedése figyelhető meg.","choices":["Diverticulosis","Megacolon congenitum (Hirschprung-betegség)","Mindkettő","Egyik sem"],"answer":"Diverticulosis"},
+      {"question":"<b>Társítás: Bélbetegségek</b><br> A sigmoid szakaszon fordul elő.","choices":["Diverticulosis","Megacolon congenitum (Hirschprung-betegség)","Mindkettő","Egyik sem"],"answer":"Mindkettő"},
+      {"question":"<b>Társítás: Gyomorsav zavarok</b><br> Pepszinogén aktiválása csökken.","choices":["Hyperaciditas","Hypoaciditas","Mindkettő","Egyik sem"],"answer":"Hypoaciditas"},
+      {"question":"<b>Társítás: Gyomorsav zavarok</b><br> Fokozott fekélyképződéshez vezethet.","choices":["Hyperaciditas","Hypoaciditas","Mindkettő","Egyik sem"],"answer":"Hyperaciditas"},
+      {"question":"<b>Társítás: Gyomorsav zavarok</b><br> Inzulinhiány következménye lehet.","choices":["Hyperaciditas","Hypoaciditas","Mindkettő","Egyik sem"],"answer":"Hypoaciditas"},
+      {"question":"<b>Társítás: Gyomorsav zavarok</b><br> Helicobacter pylori gyakran szerepel kóroktanában.","choices":["Hyperaciditas","Hypoaciditas","Mindkettő","Egyik sem"],"answer":"Mindkettő"},
+      {"question":"<b>Társítás: Gyomorsav zavarok</b><br> Methaemoglobinaemiát okozhat csecsemőben.","choices":["Hyperaciditas","Hypoaciditas","Mindkettő","Egyik sem"],"answer":"Hypoaciditas"},
+      {"question":"<b>Társítás: Gyomorsav zavarok</b><br> Paraszimpatikus túlsúly is kiválthatja.","choices":["Hyperaciditas","Hypoaciditas","Mindkettő","Egyik sem"],"answer":"Hyperaciditas"},
+      {"question":"<b>Társítás: Gyomorsav zavarok</b><br> B12-felszívódási zavarhoz vezethet.","choices":["Hyperaciditas","Hypoaciditas","Mindkettő","Egyik sem"],"answer":"Hypoaciditas"},
+      {"question":"<b>Társítás: Gyomorsav zavarok</b><br> Étvágytalansággal jár.","choices":["Hyperaciditas","Hypoaciditas","Mindkettő","Egyik sem"],"answer":"Egyik sem"},
+      {"question":"<b>Társítás: Gyomorsav zavarok</b><br> Szteroid gyógyszerek kiváltó okai lehetnek.","choices":["Hyperaciditas","Hypoaciditas","Mindkettő","Egyik sem"],"answer":"Hyperaciditas"},
+      {"question":"<b>Társítás: Gyomorsav zavarok</b><br> Vashiányos anaemiához vezethet.","choices":["Hyperaciditas","Hypoaciditas","Mindkettő","Egyik sem"],"answer":"Hypoaciditas"},
+      {"question":"<b>Társítás: Fekélybetegség</b><br> A pylorus utáni szakaszon jelenik meg.","choices":["Ulcus duodeni","Ulcus ventriculi","Mindkettő","Egyik sem"],"answer":"Ulcus duodeni"},
+      {"question":"<b>Társítás: Fekélybetegség</b><br> Jellemző rá a Helicobacter pylori jelenléte.","choices":["Ulcus duodeni","Ulcus ventriculi","Mindkettő","Egyik sem"],"answer":"Mindkettő"},
+      {"question":"<b>Társítás: Fekélybetegség</b><br> Kisgörbületnél fordul elő.","choices":["Ulcus duodeni","Ulcus ventriculi","Mindkettő","Egyik sem"],"answer":"Ulcus ventriculi"},
+      {"question":"<b>Társítás: Fekélybetegség</b><br> Pszichés faktorok szerepet játszhatnak a kialakulásában.","choices":["Ulcus duodeni","Ulcus ventriculi","Mindkettő","Egyik sem"],"answer":"Mindkettő"},
+      {"question":"<b>Társítás: Fekélybetegség</b><br> Anaemiát is okozhat.","choices":["Ulcus duodeni","Ulcus ventriculi","Mindkettő","Egyik sem"],"answer":"Mindkettő"},
+      {"question":"<b>Társítás: Fekélybetegség</b><br> Gyakori a stressz okozta változata.","choices":["Ulcus duodeni","Ulcus ventriculi","Mindkettő","Egyik sem"],"answer":"Mindkettő"},
+      {"question":"<b>Társítás: Fekélybetegség</b><br> Mindig együtt jár reflux betegséggel.","choices":["Ulcus duodeni","Ulcus ventriculi","Mindkettő","Egyik sem"],"answer":"Egyik sem"},
+      {"question":"<b>Társítás: Fekélybetegség</b><br> Evés után rövid idővel fájdalmat okoz.","choices":["Ulcus duodeni","Ulcus ventriculi","Mindkettő","Egyik sem"],"answer":"Ulcus ventriculi"},
+      {"question":"<b>Társítás: Fekélybetegség</b><br> Szezonalitás jellemző rá.","choices":["Ulcus duodeni","Ulcus ventriculi","Mindkettő","Egyik sem"],"answer":"Mindkettő"},
+      {"question":"<b>Társítás: Fekélybetegség</b><br> Zollinger-Ellison szindróma kiváltó tényező lehet.","choices":["Ulcus duodeni","Ulcus ventriculi","Mindkettő","Egyik sem"],"answer":"Ulcus duodeni"},
+      {"question":"<b>Társítás: Felszívódási zavarok</b><br> Enzimopátiás eredetű felszívódási zavar.","choices":["Laktózintolerancia","Coeliakia","Mindkettő","Egyik sem"],"answer":"Mindkettő"},
+      {"question":"<b>Társítás: Felszívódási zavarok</b><br> Immunológiai reakció is szerepet játszik benne.","choices":["Laktózintolerancia","Coeliakia","Mindkettő","Egyik sem"],"answer":"Coeliakia"},
+      {"question":"<b>Társítás: Felszívódási zavarok</b><br> Bélboholy atrófiához vezethet.","choices":["Laktózintolerancia","Coeliakia","Mindkettő","Egyik sem"],"answer":"Coeliakia"},
+      {"question":"<b>Társítás: Felszívódási zavarok</b><br> Steatorrhoea is jellemző tünete.","choices":["Laktózintolerancia","Coeliakia","Mindkettő","Egyik sem"],"answer":"Coeliakia"},
+      {"question":"<b>Társítás: Felszívódási zavarok</b><br> Ödémát, fehérjehiányt okozhat.","choices":["Laktózintolerancia","Coeliakia","Mindkettő","Egyik sem"],"answer":"Mindkettő"},
+      {"question":"<b>Társítás: Felszívódási zavarok</b><br> Bélbaktériumok erjesztik a felszívódatlan szénhidrátot.","choices":["Laktózintolerancia","Coeliakia","Mindkettő","Egyik sem"],"answer":"Laktózintolerancia"},
+      {"question":"<b>Társítás: Felszívódási zavarok</b><br> Genetikai hajlam is szerepet játszhat benne.","choices":["Laktózintolerancia","Coeliakia","Mindkettő","Egyik sem"],"answer":"Coeliakia"},
+      {"question":"<b>Társítás: Felszívódási zavarok</b><br> A gliadin nevű fehérjefragmentumhoz köthető.","choices":["Laktózintolerancia","Coeliakia","Mindkettő","Egyik sem"],"answer":"Coeliakia"},
+      {"question":"<b>Társítás: Felszívódási zavarok</b><br> Tünete lehet a puffadás és krónikus hasmenés.","choices":["Laktózintolerancia","Coeliakia","Mindkettő","Egyik sem"],"answer":"Mindkettő"},
+      {"question":"<b>Társítás: Felszívódási zavarok</b><br> A gyomor savhiánya váltja ki.","choices":["Laktózintolerancia","Coeliakia","Mindkettő","Egyik sem"],"answer":"Egyik sem"},
+
+      {"question":"<b>Többszörös választás</b><br> Mely tényezők vesznek részt a rövid távú táplálékfelvétel szabályozásában?<br>1. Mechanoreceptorok a gyomorban<br>2. Leptin<br>3. CCK és PYY<br>4. Inzulin és ghrelin","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Mely tényezők játszanak szerepet az anorexia nervosa kóros következményeiben?<br>1. Szívfrekvencia csökkenés<br>2. Kortizolszint csökkenés<br>3. Amenorrhoea<br>4. Osteoporosis","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> A következő állítások közül melyek igazak a diverticulosisra?<br>1. A nyálkahártya izomrétegen való áthatolása jellemzi<br>2. Idős korban és kevés rostbevitel mellett gyakori<br>3. Az ileum vagy vastagbél érintett<br>4. Gyulladás és fájdalom kísérheti","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Mely enzimek vesznek részt a fehérjék emésztésében?<br>1. Tripszin és kimotripszin<br>2. Laktáz és maltáz<br>3. Aminopeptidáz<br>4. Dipeptidázok a bélhámsejtekben","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"A – az 1., 2., 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> A pylorus stenosis tünetei lehetnek:<br>1. Sugárhányás csecsemőknél<br>2. Exsiccosis<br>3. Acidózis<br>4. Alkalózis","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Melyek a hypaciditas következményei?<br>1. Fehérje emésztés romlik<br>2. Pepszinogén aktiváció nő<br>3. Bakteriosztatikus hatás csökken<br>4. Anaemia perniciosa alakulhat ki","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Mi jellemző a Helicobacter pylori fertőzésre?<br>1. Karbamid bontása ureázzal<br>2. Gasztrin csökkenés<br>3. Gyomornyálkahártya károsodás<br>4. Sósavszekréció nőhet","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"E – mind a négy válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> A gyulladásos bélbetegségek közé tartozik:<br>1. Colitis ulcerosa<br>2. Crohn-betegség<br>3. Coeliakia<br>4. Diverticulosis","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Melyek a motilitási zavarok következményei?<br>1. Székrekedés vagy hasmenés<br>2. Toxinok felszívódása<br>3. Vastagbél tágulása<br>4. Étvágy növekedése","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"A – az 1., 2., 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> A coeliakia tünetei közé tartozik:<br>1. Steatorrhoea<br>2. Puffadás<br>3. Izom hypotonia<br>4. Alkalózis","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Mi okozhat hyperaciditást?<br>1. Inzulin<br>2. Parathormon<br>3. Hisztamin<br>4. Hypothyreosis","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> A fekélybetegség kialakulását elősegítő agresszív tényezők:<br>1. Hyperaciditás<br>2. Pepszin csökkenése<br>3. H. pylori fertőzés<br>4. Szalicilát típusú gyógyszerek","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Mely állítások igazak a bulimiára?<br>1. Akartlagos hányás jellemzi<br>2. Fogzománc károsodhat<br>3. Pankreász gyulladás előfordulhat<br>4. Kóros testkép hiánya","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"E – mind a négy válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> A nyálmirigyek fokozott működésének okai:<br>1. Émelygés<br>2. Extrapyramidalis zavarok<br>3. Középfülgyulladás<br>4. Hasnyálmirigy gyulladás","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Milyen szövődményeket okozhat a hányás?<br>1. Alkalózis<br>2. Exsiccosis<br>3. Hyperkalaemia<br>4. Tápanyaghiány","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Az irritábilis bél szindróma jellemzői:<br>1. Pszichoszomatikus háttér<br>2. Csak székrekedést okoz<br>3. Hasi görcsök kísérhetik<br>4. Hasmenés ritka","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> A laktózintolerancia tünetei lehetnek:<br>1. Hasmenés<br>2. Bélboholy atrófia<br>3. Anaemia<br>4. Osteoporosis","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> A máj steatosisa esetén jellemző:<br>1. Triglicerid felhalmozódás<br>2. Reverzibilis elváltozás<br>3. Fokozott NADPH szint<br>4. Lipid oxidáció fokozódása","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Az alkoholos májkárosodás kialakulásához vezethet:<br>1. Nők esetében napi 20-40 g alkohol 10 évig<br>2. Férfiaknál napi 100 g alkohol 20 évig<br>3. Permetszerek hatása<br>4. Tartósítószerek fogyasztása","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"A – az 1., 2., 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> A Crohn-betegség szövődményei lehetnek:<br>1. Amyloidosis<br>2. Szűkület<br>3. Bélvérzés<br>4. Anaemia perniciosa","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"A – az 1., 2., 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Mely tényezők vesznek részt a rövid távú táplálékfelvétel szabályozásában?<br>1. Mechanoreceptorok a gyomorban<br>2. Leptin<br>3. CCK és PYY<br>4. Inzulin és ghrelin","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Mely tényezők játszanak szerepet az anorexia nervosa kóros következményeiben?<br>1. Szívfrekvencia csökkenés<br>2. Kortizolszint csökkenés<br>3. Amenorrhoea<br>4. Osteoporosis","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> A következő állítások közül melyek igazak a diverticulosisra?<br>1. A nyálkahártya izomrétegen való áthatolása jellemzi<br>2. Idős korban és kevés rostbevitel mellett gyakori<br>3. Az ileum vagy vastagbél érintett<br>4. Gyulladás és fájdalom kísérheti","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Mely enzimek vesznek részt a fehérjék emésztésében?<br>1. Tripszin és kimotripszin<br>2. Laktáz és maltáz<br>3. Aminopeptidáz<br>4. Dipeptidázok a bélhámsejtekben","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"A – az 1., 2., 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> A pylorus stenosis tünetei lehetnek:<br>1. Sugárhányás csecsemőknél<br>2. Exsiccosis<br>3. Acidózis<br>4. Alkalózis","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+
+      {"question":"<b>Igaz-Hamis</b><br> Az anorexia nervosa jellemzője a testképzavar és a betegségtudat hiánya.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A szekretoros típusú hasmenést elsősorban fokozott perisztaltika okozza.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Az achalasia a cardia tónuscsökkenésével járó motilitási zavar.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> A pylorus stenosis főleg felnőttekre jellemző elváltozás.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> A diverticulosis kialakulásának egyik fő oka az alacsony rostbevitel.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A coeliakia oka a laktáz enzim öröklött hiánya.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> A Helicobacter pylori ureázt termel, ami növeli a gyomorsavtermelést.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A stressz ulcus esetén a fekélyek alján jellemzően nincsen kötőszövet-szaporulat.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A hypaciditas fokozza a B12-vitamin felszívódását.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> A hasnyálmirigy külső elválasztású működése a pankreasnedv termelése.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Az irritábilis bél szindróma (IBSZ) esetén a székrekedés és hasmenés váltakozva jelentkezhet.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A szájzár (trismus) lehet epilepszia vagy tetanusz következménye is.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A nyelőcső varix kialakulásának hátterében portális hipertenzió áll.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A Crohn-betegség mindig csak a vastagbelet érinti.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> A marasmus esetén a zsírraktárak és a test fehérjéi is kimerülnek.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A fenilketonuria során a fenilalanin nem tud tirozinná alakulni.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A fruktózintolerancia tünete lehet hányás és icterus.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A HDL-koleszterin alacsony szintje nem jelent kockázatot a metabolikus szindróma szempontjából.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> A Gaucher-kór a szénhidrát-anyagcsere betegségei közé tartozik.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> A Niemann-Pick betegség során szfingomyelin halmozódik fel a sejtekben.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+
+      {"question":"<b>Relációanalízis</b><br> A bulimia nervosa során jellemző a falás és hányás váltakozása, mert a betegség oka elsősorban a pajzsmirigy túlműködés.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"C – az állítás önmagában igaz, az indoklás hamis"},
+      {"question":"<b>Relációanalízis</b><br> A gyomorfekély gyakran a kisgörbületen jelenik meg, mert a gyomorsav semlegesíti a pepszint.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"C – az állítás önmagában igaz, az indoklás hamis"},
+      {"question":"<b>Relációanalízis</b><br> A coeliakia felszívódási zavart okoz, mert a glutén gliadin komponense gyulladást vált ki a bélhámsejtekben.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A hypochlorhydria csökkenti a B12-vitamin felszívódását, mert a sósavhiány miatt az intrinsic faktor fokozódik.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"C – az állítás önmagában igaz, az indoklás hamis"},
+      {"question":"<b>Relációanalízis</b><br> A Helicobacter pylori fertőzés fekély kialakulásához vezethet, mert a baktérium ureáz enzimet termel, amely lúgos vegyhatást okoz.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A diverticulosis fiatal férfiaknál fordul elő gyakran, mert az Auerbach-plexus veleszületett hiánya okozza.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> A laktózintolerancia enzimhiány következménye, mert a laktáz hiánya miatt a laktóz a vastagbélbe kerül.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A marasmus kizárólag fehérjehiány következménye, mert ilyenkor a test teljes zsírtartalma változatlan marad.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> A hyperaciditas oka lehet a stressz, mert fokozza a paraszimpatikus tónust.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A szekretoros hasmenés főleg fokozott bélperisztaltikából ered, mert a vékonybél motoros működése ilyenkor erőteljesebb.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"D – az állítás hamis, az indoklás önmagában igaz"},
+      {"question":"<b>Relációanalízis</b><br> A zsírmáj reverzibilis elváltozás, mert a trigliceridek a hepatocytákban raktározódnak.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Az ulceratív colitis a vékonybelet érinti, mert az ileum distalis részén alakul ki granulomás gyulladás.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> Az achalasia során a cardia nem nyílik megfelelően, mert az Auerbach-plexus degenerációja érinti a nyelőcső izomzatát.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A pancreatitis gyakori következménye a hypolipidaemia, mert csökkent lipoprotein-szintézis figyelhető meg.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"D – az állítás hamis, az indoklás önmagában igaz"},
+      {"question":"<b>Relációanalízis</b><br> A glikogenózisok glikogénraktározási zavarok, mert hiányoznak a glikogénbontó enzimek.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A jávorfaszirup-betegség a fenilalanin metabolizmus zavara, mert homogentizinsav-oxidáz hiány áll a háttérben.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> A gasztrin fokozza a gyomorsavtermelést, mert aktiválja a parietális sejteket.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A Crohn-betegség jellemzően a colon sigmoideumban jelentkezik, mert a szövettani képe folyamatos, folytonos gyulladást mutat.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> A galactosaemia egy enzimopátia, mert a galaktózt nem lehet a sejtekben lebontani.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A sósav hiánya fokozza a bélmotilitást, mert a pH csökkenése gátolja az enterohormonok termelését.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés"},
+      {"question":"<b>Relációanalízis</b><br> A gastritis krónikus formájában a mucosa atrófiás, mert a mirigyállomány pusztulása csökkenti a gyomornedv termelést.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Az alkaptonuria egyik tünete az elszíneződött vizelet, mert homogentizinsav halmozódik fel.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A szérum HDL koleszterinszintje metabolikus szindrómában jellemzően magas, mert a máj fokozottan szintetizálja a lipoproteineket.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> A laktózintolerancia tünete lehet az ödéma, mert a fehérjék felszívódása is károsodik.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"D – az állítás hamis, az indoklás önmagában igaz"},
+      {"question":"<b>Relációanalízis</b><br> A parietális sejtek termelik a pepszint, mert ezek termelik a gyomorsavat.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"C – az állítás önmagában igaz, az indoklás hamis"},
+      {"question":"<b>Relációanalízis</b><br> A methaemoglobinaemia csecsemőknél alakulhat ki hypaciditas esetén, mert nitrátból nitrit képződik, ami oxidálja a haemoglobint.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A reflux betegség kialakulásában szerepe lehet a rekeszizomsérvnek, mert a cardia zárása ilyenkor elégtelenné válik.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A colitis ulcerosa gyógyítható antibiotikumokkal, mert baktériumfertőzés következménye.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> A cachexia esetén megőrződik a zsírtartalék, mert az energiahiány kizárólag az izomszövetet érinti.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> Az IDDM autoimmun eredetű lehet, mert a Langerhans-szigetek β-sejtjeit a szervezet immunrendszere pusztítja el.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"}
+    ];
+          
+    let questions = [];
+    let currentQuestion = 0;
+    let score = 0;
+    let timer;
+    let timeLeft = 60;
+    let selectedAnswer = "";
+    const userAnswers = [];
+
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const resultEl = document.getElementById("result");
+    const timerEl = document.getElementById("timer");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function startQuiz(numQuestions) {
+      let availableQuestions = allQuestions.map((q, idx) => ({ ...q, index: idx }));
+      let unusedQuestions = availableQuestions.filter(q => !usedQuestionIndexes_pszicho.includes(q.index));
+      let selectedQuestions = [...unusedQuestions];
+      
+      if (unusedQuestions.length < numQuestions) {
+        // Ha nincs elég új kérdés, engedjük, hogy a régiek közül is válogasson
+        // unusedQuestions = availableQuestions;
+        usedQuestionIndexes_pszicho = [];
+
+        let remainingCount = numQuestions - unusedQuestions.length;
+
+        // Régiekből pótol, amik még nem szerepelnek a kiválasztottak között
+        let remainingPool = availableQuestions.filter(q =>
+          !unusedQuestions.some(sq => sq.index === q.index)
+        );
+
+        let additionalQuestions = remainingPool.slice(0, remainingCount);
+        unusedQuestions = unusedQuestions.concat(additionalQuestions);
+      }
+      
+      questions = shuffleArray(unusedQuestions).slice(0, numQuestions);
+      
+      currentQuestion = 0;
+      score = 0;
+      userAnswers.length = 0;
+      quiz.style.display = "block";
+      resultEl.innerHTML = "";
+      restartBtn.style.display = "none";
+      showQuestion();
+    }
+
+    function shuffleArray(array) {
+      //return array.sort(() => Math.random() - 0.5);
+      for (let i = array.length - 1; i > 0; i--) {
+        // válassz véletlenszámot 0…i között
+        const j = Math.floor(Math.random() * (i + 1));
+        // csere
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function startTimer() {
+      timeLeft = 60;
+      timerEl.textContent = `Hátralévő idő: ${timeLeft} mp`;
+      timer = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `Hátralévő idő: ${timeLeft} mp`;
+        if (timeLeft === 0) {
+          clearInterval(timer);
+          handleNext();
+        }
+      }, 1000);
+    }
+
+    function showQuestion() {
+      clearInterval(timer);
+      startTimer();
+      selectedAnswer = "";
+      
+      const q = questions[currentQuestion];
+      questionEl.innerHTML = q.question;
+      answersEl.innerHTML = "";
+
+      let choicesToShow = q.choices;
+
+      // Igaz–Hamis kérdés felismerése
+      const isTrueFalse =
+        q.choices.length === 2 &&
+        q.choices.includes("Igaz") &&
+        q.choices.includes("Hamis");
+      
+      const isAsszociation = q.question.includes("Asszociáció")
+      const isMultipleChoices = q.question.includes("Többszörös választás")
+      const isRelationAnalysis = q.question.includes("Reláció analízis")
+      
+
+      // Csak akkor keverjük, ha NEM Igaz–Hamis
+      if (!isTrueFalse && !isAsszociation && !isMultipleChoices && !isRelationAnalysis) {
+        choicesToShow = [...q.choices].sort(() => Math.random() - 0.5);
+      }
+
+      choicesToShow.forEach(choice => {
+        const button = document.createElement("button");
+        button.textContent = choice;
+        button.onclick = () => handleAnswer(button, choice);
+        answersEl.appendChild(button);
+      });
+    }
+
+    function handleAnswer(button, selected) {
+      clearInterval(timer);
+      selectedAnswer = selected;
+      
+      if (selectedAnswer !== "") {
+        const correctAnswer = questions[currentQuestion].answer;
+        const currentQuestionIndex = questions[currentQuestion].index; // az allQuestions indexét megőrizzük
+        
+        if (selectedAnswer === correctAnswer) {
+          score++;
+          
+          // Itt azonnal mentjük, ha helyesen válaszolt
+          if (!usedQuestionIndexes_pszicho.includes(currentQuestionIndex)) {
+            usedQuestionIndexes_pszicho.push(currentQuestionIndex);
+            localStorage.setItem('usedQuestions_kortan_tapcsatorna_vizsga', JSON.stringify(usedQuestionIndexes_pszicho));
+          }
+        }
+        
+        userAnswers.push(selectedAnswer);
+      } else {
+        userAnswers.push(null);
+      }
+      
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+
+    function handleNext() {
+      userAnswers.push(null);
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      quiz.style.display = "none";
+      let percent = Math.round((score / questions.length) * 100);
+      let message = "";
+      if (percent >= 90) {
+        message = "Kiváló teljesítmény! 🎉";
+      } else if (percent >= 70) {
+        message = "Jó munka, csak így tovább! 👍";
+      } else {
+        message = "Több gyakorlás szükséges. 📚";
+      }
+      let reviewHtml = "<div class='review'>";
+      questions.forEach((q, index) => {
+        const correct = q.answer;
+        const user = userAnswers[index] || "Nincs válasz";
+        const resultClass = (user === correct) ? "correct" : "incorrect";
+        reviewHtml += `<div><strong>${index + 1}. ${q.question}</strong><br>` +
+                      `Saját válasz: <span class="${resultClass}">${user}</span><br>` +
+                      `Helyes válasz: <strong>${correct}</strong></div>`;
+      });
+      reviewHtml += "</div>";
+      resultEl.innerHTML = `Teszt vége!<br>Pontszám: ${score} / ${questions.length}<br>Teljesítmény: ${percent}%<br>${message}<br>${reviewHtml}`;
+      restartBtn.style.display = "inline-block";
+    }
+
+    restartBtn.onclick = () => {
+      const num = prompt("Hány kérdéssel szeretnél tesztelni?", "20");
+      const numQuestions = parseInt(num) || 20;
+      startQuiz(numQuestions);
+    };
+
+    const num = prompt("Hány kérdéssel szeretnél tesztelni?", "20");
+    const numQuestions = parseInt(num) || 20;
+    startQuiz(numQuestions);
+
+  </script>
+
+</body>
+</html>

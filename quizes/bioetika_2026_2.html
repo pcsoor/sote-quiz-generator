@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>Járványtan 2026 Vizsga Kvíz - Többszörös választás</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      padding: 20px; 
+      max-width: 800px; 
+      margin: auto; 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    h1 { 
+      text-align: center; 
+      color: #fff; 
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      margin-bottom: 30px;
+    }
+    .question { 
+      margin-bottom: 20px; 
+      font-size: 20px; 
+      font-weight: 600; 
+      color: #2d3748;
+      line-height: 1.5;
+    }
+    #quiz {
+      background: #fff;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    .answers { display: flex; flex-direction: column; align-items: stretch; margin-bottom: 20px; }
+    .answer-item { 
+      display: flex; 
+      align-items: center; 
+      margin: 8px 0; 
+      padding: 14px 18px; 
+      font-size: 16px; 
+      background: #f8fafc; 
+      border: 2px solid #e2e8f0; 
+      border-radius: 12px; 
+      transition: all 0.2s ease; 
+      cursor: pointer; 
+    }
+    .answer-item:hover { background: #eef2ff; border-color: #818cf8; }
+    .answer-item.selected { background: #eef2ff; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2); }
+    .answer-item input[type="checkbox"] { 
+      margin-right: 14px; 
+      width: 22px; 
+      height: 22px; 
+      cursor: pointer;
+      accent-color: #6366f1;
+    }
+    .answer-item label { cursor: pointer; flex: 1; color: #374151; }
+    #submitBtn { 
+      margin-top: 20px; 
+      padding: 14px 32px; 
+      font-size: 17px; 
+      font-weight: 600;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white; 
+      border: none; 
+      border-radius: 12px; 
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+    }
+    #submitBtn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5); }
+    #submitBtn:disabled { background: #cbd5e1; cursor: not-allowed; box-shadow: none; }
+    #timer { 
+      font-size: 18px; 
+      margin-bottom: 20px; 
+      color: #fff; 
+      text-align: center;
+      background: rgba(255,255,255,0.15);
+      padding: 12px 24px;
+      border-radius: 30px;
+      display: inline-block;
+      backdrop-filter: blur(10px);
+    }
+    
+    /* Results Styles */
+    #result { 
+      margin-top: 20px; 
+      text-align: center; 
+      color: #333;
+    }
+    
+    .score-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 40px;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+      animation: slideUp 0.5s ease;
+    }
+    
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .score-circle-wrapper {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 25px;
+    }
+    
+    .score-ring {
+      transform: rotate(-90deg);
+      width: 180px;
+      height: 180px;
+    }
+    
+    .score-ring-bg {
+      fill: none;
+      stroke: #e5e7eb;
+      stroke-width: 10;
+    }
+    
+    .score-ring-progress {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s ease-out, stroke 0.3s ease;
+    }
+    
+    .score-ring-progress.excellent { stroke: url(#gradient-excellent); }
+    .score-ring-progress.good { stroke: url(#gradient-good); }
+    .score-ring-progress.needs-work { stroke: url(#gradient-needs-work); }
+    
+    .score-inner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: #fff;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    
+    .score-inner.excellent { 
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    }
+    .score-inner.good { 
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    }
+    .score-inner.needs-work { 
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    }
+    
+    .score-number {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+    }
+    
+    .score-inner.excellent .score-number {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    .score-inner.good .score-number {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    .score-inner.needs-work .score-number {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    
+    .score-percent {
+      font-size: 28px;
+      font-weight: 700;
+      color: #374151;
+      margin-top: 2px;
+    }
+    
+    .score-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+    
+    @keyframes scoreReveal {
+      from { 
+        opacity: 0; 
+        transform: translate(-50%, -50%) scale(0.8);
+      }
+      to { 
+        opacity: 1; 
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+    
+    .score-inner {
+      animation: scoreReveal 0.6s ease-out 0.3s both;
+    }
+    
+    .score-message {
+      font-size: 24px;
+      font-weight: 600;
+      color: #1f2937;
+      margin: 15px 0 5px;
+    }
+    
+    .score-subtitle {
+      font-size: 16px;
+      color: #6b7280;
+    }
+    
+    .review {
+      text-align: left;
+      margin-top: 20px;
+    }
+    
+    .review-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      border-left: 5px solid #e5e7eb;
+      animation: slideUp 0.5s ease;
+      animation-fill-mode: both;
+    }
+    
+    .review-card.card-correct {
+      border-left-color: #10b981;
+      background: linear-gradient(to right, #ecfdf5, #fff 20%);
+    }
+    
+    .review-card.card-incorrect {
+      border-left-color: #ef4444;
+      background: linear-gradient(to right, #fef2f2, #fff 20%);
+    }
+    
+    .review-card.card-partial {
+      border-left-color: #f59e0b;
+      background: linear-gradient(to right, #fffbeb, #fff 20%);
+    }
+    
+    .review-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    
+    .review-number {
+      background: #6366f1;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    
+    .review-question {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1f2937;
+      line-height: 1.5;
+      flex: 1;
+    }
+    
+    .review-section {
+      margin: 12px 0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+    
+    .review-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+    
+    .answer-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    
+    .answer-line:not(:last-child) {
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .answer-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    
+    .icon-correct {
+      background: #d1fae5;
+      color: #059669;
+    }
+    
+    .icon-incorrect {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    
+    .icon-missed {
+      background: #fef3c7;
+      color: #d97706;
+    }
+    
+    .answer-text {
+      flex: 1;
+    }
+    
+    .answer-text.text-correct { color: #059669; }
+    .answer-text.text-incorrect { color: #dc2626; }
+    .answer-text.text-missed { color: #d97706; font-style: italic; }
+    
+    .correct-answers-section {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+    }
+    
+    .correct-answer-text {
+      color: #166534;
+      font-weight: 500;
+    }
+    
+    #restartBtn { 
+      margin-top: 30px; 
+      padding: 16px 40px; 
+      font-size: 18px; 
+      font-weight: 600;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white; 
+      border: none; 
+      border-radius: 12px; 
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+    }
+    #restartBtn:hover { 
+      transform: translateY(-2px); 
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5); 
+    }
+    
+    /* Legacy classes for compatibility */
+    .correct { color: #059669; }
+    .incorrect { color: #dc2626; }
+    .missed { color: #d97706; font-style: italic; }
+  </style>
+</head>
+<body>
+  <h1>Járványtan 2026 Vizsga Kvíz - Többszörös választás</h1>
+  <div style="text-align: center;"><div id="timer"></div></div>
+  <div id="quiz">
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+  </div>
+  <div id="result"></div>
+  <button id="restartBtn" style="display:none;">Teszt újra</button>
+
+  <script>
+    let usedQuestionIndexes_jarvanytan = JSON.parse(localStorage.getItem('usedQuestions_jarvanytan_vizsga')) || [];
+    
+    const allQuestions = [
+        {"question":"<b>Igaz-Hamis</b><br> A deontológia elméletek szerint nem azért kell betartani a szabályokat, mert a szabályok betartása önérték, hanem mert azok betartása a közösség számára hasznos.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A bioetika négy alapelve a szubszidiaritás, az igazságosság, a szolidaritás és az autonómia tiszteletének az elve.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Galton a negatív eugenika képviselőjeként úgy vélte, hogy az emberi állomány nemesítés segítségével javítható, így a faj egészségesebbé tehető.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A mai normatív etika voltaképpen az erkölcsi nyelvet elemzi, és azt, hogy milyen viszony van a tényítéletek és az értékítéletek között.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Arisztotelész szerint az erény az érzelmekből fakadó cselekmény pozitív minőségét jelenti.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A szabály-utilitalizmus szerint tetteinket a szabályoknak, szabályainkat pedig a hasznosságnak kell irányítani.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A szubjektivizmusnak nevezett álláspont szerint morális ítéleteink nem mások, mint személyes érzéseink kifejeződései.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A deskriptív etika tárgya a normaadás, az erkölcsileg helyes, kellő szabályainak a feltárása.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A kvázi-deontológiai elméletek azok, amelyek szerint az erkölcsi szabályok abszolútak.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A konzekvencionalista elmélet szerint a helyes cselekvés mindig az, amely maximalizálja az értékelméletben meghatározott értéket (jót), illetve minimalizálja a rosszat.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A pozitív beleegyezés elve szerint, aki életében nem adott írásos beleegyezést, hogy szerveit halála után felhasználhatják, akkor ő ezt nem engedte meg, tehát halála után szervei nem távolíthatók el.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A kettős hatás elve szerint különbséget kell tennünk egy tett szándékolt következménye és előre látott, de nem akart, nem kívánt „mellékhatása” között.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A hedonisták szerint a legfőbb jó az öröm, a legfőbb rossz pedig a fájdalom.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Platón a nők és férfiak erényét, tehetségét minőségileg egyenlőnek tekinti, közöttük csak mennyiségi különbséget lát.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Platón Állam című könyve szerint négy erény létezik: a bölcsesség, a bátorság, a mértékletesség, és ezek együttes betartása alapján jön létre a negyedik, az igazságosság.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A metaetika azt vizsgálja, hogy az egyes egyének az egyedfejlődés során hogyan teszik magukévá tanulás és mintakövetés útján az adott közösség normarendszerét.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Arisztotelész szerint az erény nem más, mint a túlzás és a hiány közötti középút.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A szupernaturalizmus hívei szerint az erkölcsi érték az emberek közösségéből vagy az individualizmusból fakad, és nem Isten akaratából következik.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A humorális pathológia gondolatát Hippokratész kezdte rendszerbe foglalni.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A felső szintű mikroallokációs döntések azt határozzák meg, hogy a költségvetés rendelkezésére álló pénzt hogyan osztják el az egyes ágazatok között.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Már Máté evangéliumában találunk utalást az „arany középút” elvére.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Erkölcs és jog az archaikus társadalmakban egybeesett.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A klasszikus deontológia elméletek szerint az erkölcsi szabályok nem abszolútak.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A direkt altruizmus az egyetlen elfogadható etikai elv, amely az élő emberből történő szervdonációt szabályozza.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A tájékozott beleegyezés elve a legfontosabb bioetikai alapelv.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Filozófiai értelemben a halandóságot egyszerre, mint szükségszerűséget és mint potenciált szokás felfogni.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az egyenlő elosztás egyben igazságos elosztást is jelent.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az utilitarista etikák központi szerepet tulajdonítanak a hasznosságnak.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A ’moralitás’ a társadalom erkölcsi arculatának jellemzésére szolgáló fogalom.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A szelekciós kritériumok legtöbbjét az emberi életek egyenlőségének elve érvényteleníti.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az etika lényegi mozzanata a „hogyan kell helyesen cselekednünk?” kérdésre adandó folytonos válaszkísérlet.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A cadaver szervek elosztásának fő elve Magyarországon a pozitív beleegyezés elve.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A ’fronézis’ egyfajta gyakorlati tudást, jártasságot jelent.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Minden etikai hedonista egoista.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az interszubjektivitás az objektivitás kritériumának reális alternatívája.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A deontológiai etikák egyik legnagyobb problémája, hogy mi történik a kötelességek konfrontációjakor.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az etika tudománya segítségével képesek lehetünk az egyetlen helyes megoldás megtalálására erkölcsi dilemmák esetén.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az autonóm személy ismérve, hogy mindenkor képes autonóm döntést hozni.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az autonóm ember teljesen szabad.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az ember társas mivolta megkülönböztető sajátsága is egyben.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az esztétika az erkölcsi jelenségek világával foglalkozó filozófiai tudomány.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A paternalisztikus viszony alá-fölérendeltséget feltételez.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A feltételezett beleegyezés elve biztosítja a legtöbb szervet makro-szinten.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az orvosi rászorultság az egyik legelterjedtebb és legelfogadottabb szelekciós kritérium.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A transzplantáció kérdéskörét alapvetően az antibakteriális szerek elterjedése hívta életre.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az egalitáriánus álláspont hívei szerint az erőforrásokat, még ha szűkösek is, de mindig egyenlően kell elosztani a rászorulók között.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az élő emberből való szervdonációt az általános reciprocitás etikai elve szabályozza.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A kvázi-deontológiai elméletek egyik jellemzője, hogy az erkölcsi szabályokat nem tartják abszolútnak.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A normatív etika tárgya a normaadás, az erkölcsileg helyes, kellő szabályainak a feltárása.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az emotivizmusnak nevezett álláspont szerint morális ítéleteink nem mások, mint személyes érzéseink kifejeződései.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A deontológia rendszerekben a jó fogalmából vezetik le a helyes fogalmát, míg a konzekvencionalista rendszerekben a helyes fogalmából a jó fogalmát.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A mai metaetika voltaképpen az erkölcsi nyelvet elemzi, és azt, hogy milyen viszony van a tényítéletek és az értékítéletek között.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A klasszikus deontológiai elméletek szerint az erkölcsi szabályok abszolútak.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A feltételezett beleegyezés elve szerint, aki életében nem adott írásos beleegyezést, hogy szerveit halála után felhasználhatják, akkor ő ezt nem engedte meg, tehát halála után szervei nem távolíthatók el.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az aranyszabály talán legismertebb megfogalmazása Máté evangéliumában található.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A felső szintű makroallokációs döntések azt határozzák meg, hogy a költségvetés rendelkezésére álló pénzt hogyan osztják el az egyes ágazatok között.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A humorális pathológiát Hippokratész alakította egységes rendszerré.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A szupernaturalizmus hívei szerint az erkölcsi érték soha nem az emberek közösségéből vagy az individualitásokból fakad, hanem Isten akaratából következik.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az erkölcspszichológia azt vizsgálja, hogy az egyes egyének az egyedfejlődés során hogyan teszik magukévá tanulás és mintakövetés útján az adott közösség normarendszerét.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A hedonisták szerint a legfőbb jó a boldogság, a legfőbb rossz pedig a szenvedés.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A tett-utilitarizmus szerint különbséget kell tennünk egy tett szándékolt következménye és előre látott, de nem akart, nem kívánt „mellékhatása” között.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A bioetika négy alapelve az autonómia tisztelete, a `ne árts`, a jótékonyság és az igazságosság elve.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A deontológiai elmélet szerint a helyes cselekvés mindig az, amely maximalizálja az értékelméletben meghatározott értéket (jót), illetve minimalizálja a rosszat.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A paternalisztikus viszony egyenlőséget feltételez.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A feltételezett beleegyezés elve voltaképpen az arra alkalmas halott szervek rutinszerű eltávolítását jelenti.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az autonóm ember nem teljesen szabad.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A ’morál’ a társadalom erkölcsi arculatának jellemzésére szolgáló fogalom.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az autonómia tiszteletének elve a legfontosabb bioetikai alapelv.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Filozófiai értelemben a halandóságot egyszerre, mint esetlegességet és mint korlátot szokás felfogni.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az utilitarista etikák központi szerepet tulajdonítanak a kötelességek betartásának.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az egész szervezet halála a biológiai halál, ezzel szemben a szervezet, mint egész halála az agyhalál.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A magzatszelektálás akkor tekinthető erkölcsileg helyes cselekedetnek, ha a megadott létszámú beültetett preembriók egymást, és az anya életét is veszélyeztetik.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az orvosok ma megkülönböztetik egymástól a nemválasztás indokolt és szabad formáját.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Magyarországon petesejt-adományozásra csak rokonok közt, illetve térítésmentesen, anonim módon kerülhet sor.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A modernitásban az élet szentségének elve ellentétbe kerül az életminőség elvével.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A „csúszós lejtő” argumentum szerint a tiltó hozzáállás nagy veszély forrása.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Biológiailag a halál az agytörzs nélküli állapot.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Rachels szerint az aktív és passzív eutanázia közötti különbségtétel morálisan nem indokolt.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A „thanatológia” kifejezés a temetkezés tudományát jelenti.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A „palliatív szűrő” azt jelenti, hogy senkinek sem javasolják a hospice ellátást.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Mind az aktív, mind a passzív eutanázia lehet direkt, vagyis mindkettőben lehet a beteg halála az orvos szándéka.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A kényszer-eutanázia olyan cselekedet, amikor az ember nem adja beleegyezését halálába vagy a beleegyezését egyáltalán nem is kérik, vagyis az orvos vagy az egészségügyi személyzet maga dönt a beteg sorsa felett.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Terminális szedáció esetén a szándék az elviselhetetlen szenvedés enyhítése, az eljárás szedatív gyógyszer alkalmazása a tünetek kezelésére, és a sikeres végkimenetel pedig a szenvedés enyhülése.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A negatív felelősség tana szerint, ha ugyanaz a szándék és ugyanaz a következmény is, akkor a felelősség nem ugyanaz, függetlenül attól, hogy a következmény tettel vagy mulasztással jött-e létre.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az emberi élet szentségének doktrínája kimondja: az élet nem önmagában értékes.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A passzív eutanázia is lehet direkt, amikor az orvos éppen azért nem alkalmaz egy életmentő kezelést, hogy a beteg haljon meg, ne szenvedjen tovább.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az eutanáziának három formáját különíthetjük el a beteg választási lehetősége alapján: önkéntes, nem-önkéntes, kényszer.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az emberi fajhoz tartozás biológiai argumentum a liberális csoport egyik fő érve az abortusz ellen.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A konzervatív álláspont képviselői szerint minden abortusz rossz bármikor és bármilyen indokkal is végezzék el.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A potencialitás argumentuma szerint a zigótát nem kell védelmeznünk.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A konzervatív álláspont szerint az emberi élet morális státusza a megtermékenyítéssel kezdődik.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az ókori világban az abortusz megítélésében nem volt nagy különbség.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A konzervatív álláspontot képviselő Marry Ann Warren véleménye szerint a genetikai/biológiai ember már ember, ezért megölése bűnnek tekinthető.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az életképességi kritérium értelmében, aki nem életképes, azzal szemben morálisan megengedhető módon végezhető eutanázia.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az abortuszvitában a liberális álláspont érveinek középpontjában a potencialitás argumentum áll.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A mérsékelt álláspont hívei a halál definíciójából kiindulva találtak megoldást az abortuszkérdésre.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az élet kezdete és vége erkölcsi értelemben sajátos szimmetriát mutat.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Morálisan mindig megengedhető a prognosztizálhatóan testi / szellemi fogyatékkal születő magzatok abortálása.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A potencialitás argumentum értelmében a megtermékenyített petesejtet nem azért kell védeni, ami éppen most, hanem azért, amivé válhat.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A „Ratkó korszak” elnevezés a Ratkó Emília által jegyzett anakronisztikus eutanázia törvénytervezetre utal.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A deontológia elméletek szerint nem azért kell betartani a szabályokat, mert a szabályok betartása önérték, hanem mert azok betartása a közösség számára hasznos.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A negatív felelősség tana szerint, ha nem ugyanaz a szándék és a következmény, akkor a felelősség sem ugyanaz, függetlenül attól, hogy a következmény tettel vagy mulasztással jött-e létre.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az életképesség kritériuma minden esetben az orvosi technológia fejlettségét és nem a magzatot veszi alapul.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az élet kezdete és vége erkölcsi értelemben sajátos aszimmetriát mutat.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A transzplantáció a vércsoportok megismerését követően biztonságossá vált.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az etika az erkölcsi jelenségek világával foglalkozó filozófiai tudomány.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az akarat autonómiája egyike az autonóm döntéshez szükséges feltételeknek.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A deontológia szerint erkölcsileg helyes az, amely valamely erkölcsi szabályt sért.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az abortuszvitában a liberális álláspont érveinek középpontjában a nők önrendelkezési joga áll.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A cselekvés autonómiája egyike az autonóm döntéshez szükséges feltételeknek.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az erkölcsi szabályok és normák tartalmuk és formájuk szerint sokfélék lehetnek.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Carl von Linné német természettudós hozta létre a hierarchikus fajfelosztás-elméletet.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A tripper a harcmezők szelekciós elve volt.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A társadalmilag magasabb státuszúak alacsonyabbakkal szembeni korlátozó bánásmódja a materializmus.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A latin abortio kifejezés terhességmegszakítást jelent.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az agyhalál az agy – beleértve az agytörzset is – működésének teljes és visszafordíthatatlan megszűnése.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A deontológia jelentése: köztelezettségek tana.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A latin abortio kifejezés koraszülést jelent.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> A pro-life szerint a zigóta, az embrió vagy a magzat nem személy, nem rendelkezik morális státusszal.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az eutanázia az, amikor „A” ember kioltja „B” életét „B” érdekében.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Indirekt eutanázia során az orvos szándéka a beteg halála.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az asszisztált öngyilkosság kívánságra végrehajtott ölés, amely során az orvos gyógyszerek adagolásával szándékosan megöl egy személyt, az illető önkéntes és kompetens kérésére.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+        {"question":"<b>Igaz-Hamis</b><br> A hospice a haldokló – elsősorban daganatos – betegek humánus gondozását végző szervezet.","choices":["Igaz","Hamis"],"answer":["Igaz"]},
+        {"question":"<b>Igaz-Hamis</b><br> Az erkölcs és a jog homogén társadalmakban elkülönül egymástól.","choices":["Igaz","Hamis"],"answer":["Hamis"]},
+
+        {"question":"<b>Egyetlen választás</b><br> Egy feleletválasztós:","choices":[],"answer":[]},
+        {"question":"<b>Egyetlen választás</b><br> A halál nem más, mint:","choices":["A – metabolizmus nélküli állapot.","B – metamorfózis nélküli állapot.","C – metafora nélküli állapot."],"answer":["A"]},
+        {"question":"<b>Egyetlen választás</b><br> Az aranyszabály elve kimondja:","choices":["A – Mindig, mindenhol tartsd meg a mértéket!","B – A legjobb út a középút!","C – Tedd azt mással, amit szeretnéd, hogy veled tegyenek!"],"answer":["C"]},
+        {"question":"<b>Egyetlen választás</b><br> A mikroallokációs elosztáson:","choices":["A – az egészségügyi ágazaton belüli elosztást értjük.","B – a társadalom erőforrásainak elosztását értjük.","C – az egyes intézmények közötti vagy azokon belüli dilemmákat értjük."],"answer":["C"]},
+        {"question":"<b>Egyetlen választás</b><br> Arisztotelész szerint az erény nem más, mint…","choices":["A – az érzelmekből fakadó cselekmények negatív minősége.","B – az érzelmekből fakadó cselekmények pozitív minősége.","C – az érzelmekből fakadó cselekmények közepes minősége."],"answer":["B"]},
+        {"question":"<b>Egyetlen választás</b><br> Az erkölcsszociológia a…","choices":["A – normatív etika része.","B – a metaetika része.","C – a deskriptív etika része."],"answer":["C"]},
+        {"question":"<b>Egyetlen választás</b><br> Az erkölcspszichológia az vizsgálja, hogy","choices":["A – az adott társadalom vagy közösség milyen viselkedési normákat tart helyesnek és azt, hogy ezeket a normákat miként tartják be.","B – a mai metaetikán belül milyen viszony van a tényítéletek és az értékítéletek között.","C – az egyes egyének hogyan teszik magukévá az egyedfejlődés során tanulás és mintakövetés útján az adott társadalom normarendszerét."],"answer":["C"]},
+        {"question":"<b>Egyetlen választás</b><br> Az autonómia három elemet tartalmaz:","choices":["A – gondolkodás, akarat, cselekvés autonómiája.","B – gondolkodás, szeretet, akarat autonómiája.","C – gondolkodás, akarat, erkölcs autonómiája."],"answer":["A"]},
+        {"question":"<b>Egyetlen választás</b><br> A mai bioetika a négy alapelv közül,","choices":["A – a szubszidiaritás elvét tekinti a legfontosabbnak.","B – az autonómia tiszteletének elvét tekinti a legfontosabbnak.","C – az igazságosság elvét tekinti a legfontosabbnak.","D – a szolidaritás elvét tekinti a legfontosabbnak."],"answer":["B"]},
+        {"question":"<b>Egyetlen választás</b><br> Az önérték az,","choices":["A – ami önmagában és önmagáért jó.","B – ami nem önmagában jó, hanem valamely más érték elérésének eszközeként.","C – ami a környezethez való racionális alkalmazkodást szolgálja."],"answer":["A"]},
+        {"question":"<b>Egyetlen választás</b><br> A pozitív beleegyezés elve szerint,","choices":["A – bárki, aki tiltakozik szerveinek felhasználása ellen, potenciális donor.","B – bárkinek a szerve csak akkor használható fel halála után transzplantációra, ha erre ő még életében felhatalmazását adta, illetve required request esetén, ha a család ezt mondja","C – bárki, aki nem tiltakozik szervei halála utáni felhasználása ellen, potenciális donor."],"answer":["B"]},
+        {"question":"<b>Egyetlen választás</b><br> A szupernaturalizmus szerint a morális érték","choices":["A – személyes érzéseink kifejeződéseiből fakad.","B – Isten akaratából következik.","C – valamiféle előírásként vagy írásos parancsként fogható fel."],"answer":["B"]},
+        {"question":"<b>Egyetlen választás</b><br> A szubjektivizmus szerint az erkölcsi igazságok:","choices":["A – relatívak.","B – nem léteznek.","C – objektívek."],"answer":["A"]},
+        {"question":"<b>Egyetlen választás</b><br> Az öregedés révén bekövetkező halál … megjelenése óta osztályrészünk.","choices":["A – a szexuális reprodukció","B – az aszexuális reprodukció","C – Éva bűnbeesésének"],"answer":["A"]},
+        {"question":"<b>Egyetlen választás</b><br> Egy autonóm módon meghozott döntés csak akkor korlátozható, ha az más … korlátozná.","choices":["A – döntését","B – szándékát","C – autonómiáját","D – függetlenségét"],"answer":["C"]},
+        {"question":"<b>Egyetlen választás</b><br> Az etikai gondolkodásban az objektivitás kategóriáját nem, helyette max. a …………-t használhatjuk.","choices":["A – szubjektivitás","B – kreativitás","C – racionalitás","D – interszubjektivitás"],"answer":["D"]},
+        {"question":"<b>Egyetlen választás</b><br> A társadalmilag magasabb státuszúak alacsonyabbakkal szembeni korlátozó bánásmódja a: …","choices":["A – patriotizmus.","B – autokratizmus.","C – paternalizmus.","D – materializmus.","E – totalitarianizmus."],"answer":["C"]},
+        {"question":"<b>Egyetlen választás</b><br> Szabadság és felelősség két egymást … kategória.","choices":["A – feltételező","B – kizáró","C – felhígító","D – elutasító"],"answer":["A"]},
+        {"question":"<b>Egyetlen választás</b><br> Az erkölcsi szocializáció során elsajátított erkölcsi értékrend a … alapja.","choices":["A – morális intuíció","B – a morális devalváció","C – a dekadencia","D – a legfőbb erény"],"answer":["A"]},
+        {"question":"<b>Egyetlen választás</b><br> Egy cselekedet csak akkor fogadható el erkölcsileg, ha a mögötte álló elvet elfogadnánk egyúttal általános érvényű törvénynek is – állítja a(z) … elve.","choices":["A – univerzalizáció","B – homogenizáció","C – hibridizáció","D – generalizáció","E – heterogenizáció"],"answer":["A"]},
+        {"question":"<b>Egyetlen választás</b><br> Az igazságosság bármely formája értelmezhető a(z) … problémájaként.","choices":["A – hitelesség","B – szakszerűség","C – elosztás","D – érdekvédelem","E – titoktartás"],"answer":["C"]},
+        {"question":"<b>Egyetlen választás</b><br> A szűkös erőforrások elosztásának problémáját nevezzük …–nak.","choices":["A – demarkáció","B – kategorizáció","C – orientáció","D – raszterizáció","E – allokáció"],"answer":["E"]},
+        {"question":"<b>Egyetlen választás</b><br> „A lehető legtöbb embernek a lehető legtöbb jót!” – a(z) … álláspontja szerint.","choices":["A – utilitarizmus","B – abszolutizmus","C – kulturalizmus","D – univerzalizmus","E – deontológia"],"answer":["A"]},
+        {"question":"<b>Egyetlen választás</b><br> A(z) … gyökereit az egyéni szabadság nyugati, liberális hagyományában találhatjuk.","choices":["A – autonómia tiszteletének","B – jótékonyság","C – hedonizmus","D – egoizmus","E – altruizmus"],"answer":["A"]},
+        {"question":"<b>Egyetlen választás</b><br> A mikroallokációs szelekciós kritériumok mindegyikére igaz, hogy …","choices":["A – erkölcsileg nehezen/nem védhető.","B – helyesen alkalmazható.","C – utilitarisztikus.","D – egalitarianista."],"answer":["A"]},
+        {"question":"<b>Egyetlen választás</b><br> A terhességi szűrővizsgálat során fogyatékosnak talált magzatok elvétele: …","choices":["A – pozitív eugenika.","B – neonatológia.","C – epigenetika.","D – genealógia.","E – negatív eugenika"],"answer":["E"]},
+        {"question":"<b>Egyetlen választás</b><br> Az abortusz és a magzatszelektálás módszere…","choices":["A – Magyarországon megengedett.","B – technikailag ugyanaz.","C – erkölcsileg megkülönböztethető.","D – erkölcsileg ugyanaz."],"answer":["C"]},
+        {"question":"<b>Egyetlen választás</b><br> Az in vitro fertilizációt az egyház … az embriót teljes körűen védi.","choices":["A – tiltja és nem igaz, hogy ilyenkor","B – elítéli, de","C – támogatja, és","D – eltűri, és"],"answer":["D"]},
+        {"question":"<b>Egyetlen választás</b><br> A direkt és indirekt eutanázia közti különbségtétel a(z) elvéből következik.","choices":["A – negatív felelősség","B – spiritualitás","C – pozitív felelősség","D – kettős hatás elvéből következik"],"answer":["D"]},
+        {"question":"<b>Egyetlen választás</b><br> A rendkívül aránytalan beavatkozásokról való lemondás az Egyház szerint azonos a(z)","choices":["A – passzív eutanáziával.","B – direkt eutanáziával.","C – egyikkel sem.","D – mindkettővel."],"answer":["C"]},
+        {"question":"<b>Egyetlen választás</b><br> A „palliatív szűrő”-t azért vezették be, hogy biztosíthassák minél több végstádiumú beteg … halálát.","choices":["A – természetes","B – aktív","C – gyors és fájdalommentes","D – szakszerű"],"answer":["A"]},
+        {"question":"<b>Egyetlen választás</b><br> A(z) … eutanázia az orvos tevékenységének előre látott, de nem szándékolt következménye.","choices":["A – passzív eutanáziával","B – nem önkéntes","C – aktív","D – direkt","E – indirekt"],"answer":["E"]},
+        {"question":"<b>Egyetlen választás</b><br> Az aktív-passzív eutanázia megkülönböztetése a „csúszós lejtő” argumentum szerint ….","choices":["A – veszélyes.","B – lehetetlen.","C – erkölcstelen.","D – előnyös."],"answer":["D"]},
+        {"question":"<b>Egyetlen választás</b><br> Az eutanázia-vitában az élet szentségének elve ellentétben áll a(z) … elvével.","choices":["A – élet hasznosságának","B – természetesség","C – az élet minőségének","D – aranyszabály"],"answer":["C"]},
+        {"question":"<b>Egyetlen választás</b><br> Az eutanázia-vitában az élet minőségének elve ellentétben áll a(z) … elvével.","choices":["A – élet hasznosságának","B – természetesség","C – az élet szentségének","D – aranyszabály"],"answer":["C"]},
+        {"question":"<b>Egyetlen választás</b><br> Filozófiai értelemben a halandóságot egyszerre, mint szükségszerűséget és … szokás felfogni.","choices":["A – heurisztikát","B – potenciált","C – derűt","D – esetlegességet"],"answer":["B"]},
+        {"question":"<b>Egyetlen választás</b><br> A konzervatív álláspont képviselői szerint a zigóta nemcsak biológiai, hanem … értelemben is ugyanolyan embernek tekinthető, mint mi, vagyis eleve személy.","choices":["A – társadalmi","B – morális","C – gazdasági","D – szociális"],"answer":["B"]},
+        {"question":"<b>Egyetlen választás</b><br> Az életképesség kritériuma minden esetben a(z) …. veszi alapul.","choices":["A – orvostechnológia fejlettségét","B – a magzatot","C – a hozzátartozó döntését","D – az élet minőségének elvét"],"answer":["A"]},
+        {"question":"<b>Egyetlen választás</b><br> Az anya önrendelkezési jogát tartják elsődlegesnek a … álláspont hívei.","choices":["A – liberális","B – mérsékelt","C – konzervatív","D – köztes"],"answer":["A"]},
+        {"question":"<b>Egyetlen választás</b><br> Az élő emberből való szervdonáció szabályozásának egyetlen elfogadható etikai elve:","choices":["A – indirekt altruizmus.","B – direkt altruizmus.","C – indirekt alternatívizmus.","D – szindrómás altruizmus."],"answer":["B"]},
+        {"question":"<b>Egyetlen választás</b><br> Az élet szentségének elve szerint egy ártatlan emberi élet szándékos kioltása:","choices":["A – abszolút tilos.","B – elfogadható.","C – megengedhető.","D – tűrhető."],"answer":["A"]},
+        {"question":"<b>Egyetlen választás</b><br> Mit jelent az eutanázia?","choices":["A – Jelentése: „rossz halál”, mely egy hosszantartó betegség után következik be.","B – Egy másik ember életének szándékos kioltása az ő érdekében, abban az esetben, ha az orvostudomány rendelkezésre álló eszközökkel gyógyulása nem valószínű.","C – Egy másik ember életének szándékos kioltása az ő kérésére, az ő érdekében legtöbbször azért, mert az illető elviselhetetlenül szenved egy gyógyíthatatlan betegségben.","D – Az a tett, amikor A kioltja B életét A érdekében."],"answer":["C"]},
+        {"question":"<b>Egyetlen választás</b><br> Mit jelent az indirekt eutanázia?","choices":["A – Az orvos szándéka a beteg halála.","B – A beteg halála az orvos ténykedésének előre látott, de nem szándékolt következménye.","C – Az orvos tesz valamit, ami megrövidíti a beteg életét.","D – Az orvos elmulaszt megtenni valamit, ami a beteg életét meghosszabbítaná."],"answer":["B"]},
+        {"question":"<b>Egyetlen választás</b><br> Az aktív és a passzív eutanázia között a különbség az, hogy:","choices":["A – aktív eutanáziánál az orvos szándéka a beteg halála, a passzívnál viszont nem.","B – aktív eutanáziánál az orvos öli meg a beteget, passzívnál a betegség.","C – különbség az eutanáziát végző orvos tevékenységében van.","D – aktív eutanáziánál a beteg azonnal meghal, a passzívnál csak késleltetve."],"answer":["C"]},
+        {"question":"<b>Egyetlen választás</b><br> Az abortuszvitában a liberális álláspont érveinek középpontjában a(z) … áll.","choices":["A – magzat életképessége","B – nők önrendelkezési joga","C – aranyszabály elve","D – szabadság elve"],"answer":["B"]},
+        {"question":"<b>Egyetlen választás</b><br> Az erkölcsileg elfogadható kései abortuszokat tulajdonképpen nevezhetjük …","choices":["A – eugenikának","B – méltányosságnak","C – intrauterin eutanáziának","D – neonatológiai beavatkozásnak"],"answer":["C"]},
+        {"question":"<b>Egyetlen választás</b><br> Az abortuszvitában a mérsékelt álláspont érveinek középpontjában a(z) … áll.","choices":["A – szabadság elve","B – nők önrendelkezési joga","C – aranyszabály elve","D – magzat morális státusa"],"answer":["D"]},
+        {"question":"<b>Egyetlen választás</b><br> A fogamzásgátlási módszerek többségét az Egyház … a természetes családtervezést engedi.","choices":["A – tiltja és nem igaz, hogy","B – eltűri, és","C – támogatja, és","D – elítéli, de"],"answer":["D"]},
+        {"question":"<b>Egyetlen választás</b><br> A potencialitás argumentum a(z) … vita egy klasszikus érve.","choices":["A – makroallokációs","B – eutanázia","C – transzplantációt övező","D – abortusz","E – mikroallokációs"],"answer":["D"]},
+        {"question":"<b>Egyetlen választás</b><br> Az emberi fajhoz tartozás biológiai argumentuma egy … álláspont.","choices":["A – liberális","B – mérsékelt","C – konzervatív","D – választáspárti"],"answer":["C"]},
+        {"question":"<b>Egyetlen választás</b><br> A bioetikai dilemmák egy része abból fakad, hogy az ember biológiai és morális élettartama …","choices":["A – szétválaszthatatlan","B – folyton csökken","C – nem esik egybe","D – megfoghatatlan","E – egybeesik"],"answer":["C"]},
+
+        {"question":"<b>Többszörös választás</b><br> Az etika olyan tudomány,","choices":["A – amely az erkölcsi jelenségek világával foglalkozik.","B – amely elsődleges célja szerint nem objektív ismeretek előállítását célozza meg.","C – amelyet sokszor gyakorlati filozófiának is neveznek.","D – amelyben a hitelességet az egységes módszertan biztosítja.","E – amelynek gyakorlati jelentősége elhanyagolható."],"answer":["A","B","C"]},
+        {"question":"<b>Többszörös választás</b><br> A normatív etika…","choices":["A – feladata a legalapvetőbb erkölcsi fogalmak szemantikai, fogalmi analízise.","B – tárgya a normaadás, az etikailag helyes, kívánatos viselkedés szabályainak megtalálása.","C – más szóval preskriptív, előíró etika.","D – részei: erkölcsszociológia és erkölcspszichológia."],"answer":["B","C"]},
+        {"question":"<b>Többszörös választás</b><br> Az alkalmazott normatív etika…","choices":["A – az erkölcsi vélekedések és az erkölcsös viselkedés tényszerű, leíró vizsgálatával foglalkozik.","B – egy adott szakma gyakorlása közben felmerülő konkrét erkölcsi kérdésekkel foglalkozik.","C – a normatív etika része.","D – az erkölcsi szabályok betartásának csekély jelentőséget tulajdonít."],"answer":["B","C"]},
+        {"question":"<b>Többszörös választás</b><br> A bioetika olyan tudomány, …","choices":["A – amely az alkalmazott normatív etika egyik ága.","B – amely metafizikai és ismeretelméleti kérdésekkel foglalkozik.","C – amely a modern orvosbiológia által felvetett erkölcsi kérdések szisztematikus filozófiai vizsgálatával foglalkozik.","D – amely interdiszciplináris."],"answer":["A","C","D"]},
+        {"question":"<b>Többszörös választás</b><br> Az orvosi etika olyan tudomány,","choices":["A – amely pluralista szemléletet képvisel.","B – amely a hagyományokra és tapasztalatokra támaszkodik.","C – amely nem interdiszciplináris.","D – amely csak az orvosok szempontjait jeleníti meg."],"answer":["B","C","D"]},
+        {"question":"<b>Többszörös választás</b><br> A jogpozitivista érvelés","choices":["A – elkülöníti egymástól az ember alkotta „pozitív jogot” és a „természeti” vagy „isteni” eredetű örök erkölcsi törvényt.","B – kimondja, hogy a örök erkölcsi törvényeknek meg nem felelő jog nem is érvényes jog.","C – abból indul ki, hogy a jog és az erkölcs között lehet átfedés, hatnak is egymásra, közöttük nincs szükségszerű kapcsolat.","D – kimondja, hogy a törvény érvényes és betartandó, akár igazságos, akár igazságtalan."],"answer":["C","D"]},
+        {"question":"<b>Többszörös választás</b><br> Az erkölcs és a jog heterogén társadalmakban","choices":["A – nem esik egybe.","B – egybeesik.","C – kizárja egymást.","D – elkülönül."],"answer":["A","D"]},
+        {"question":"<b>Többszörös választás</b><br> A normatív etika tárgya…","choices":["A – a létező erkölcs vizsgálata.","B – a normaadás.","C – az etikailag helyes, kívánatos viselkedés szabályainak a megtalálása.","D – az etika alapvető fogalmainak filozófiai elemzése."],"answer":["B","C"]},
+        {"question":"<b>Többszörös választás</b><br> Az eugenika kialakulásában meghatározó szerepet játszott","choices":["A – a faj fogalmának megjelenése.","B – a primitív népek felfedezése.","C – az örökléstan elméletének megjelenése.","D – a bűnözők biológiai vizsgálata."],"answer":["A","C"]},
+        {"question":"<b>Többszörös választás</b><br> A radikális álláspont képviselői a súlyosan fogyatékos újszülöttek kezeléséről úgy vélik, hogy a(z) …","choices":["A – antihumánus.","B – antropocentrikus.","C – ambiens.","D – embertelen."],"answer":["A","D"]},
+        {"question":"<b>Többszörös választás</b><br> Az élő végrendeletnek tartalmaznia kell a következőket:","choices":["A – a beteg erkölcsi alapelveit.","B – ki hajtja végre rajza az aktív eutanáziát.","C – milyen kezeléseket akar megszüntetni, ha állapota terminális lesz.","D – a tartós meghatalmazott nevét, aki a beteg értékrendje alapján fogja döntését meghozni."],"answer":["A","C","D"]},
+        {"question":"<b>Többszörös választás</b><br> Az élő személy szervadományozásához szükséges, hogy …","choices":["A – az orvos a donor alkalmasságát megállapította és a szervátültetést a recipiens szempontjából is indokoltnak találta.","B – a recipiens megtéríti a donor összes, a szervadományozással összefüggésben keletkezett költségeit.","C – a donor részletes tájékoztatást kap az explantáció veszélyéről.","D – a donor igazolja, hogy szervét önként, kényszertől mentesen adományozza."],"answer":["A","C","D"]},
+        {"question":"<b>Többszörös választás</b><br> Az élet minőségének elve alapján az eutanázia …","choices":["A – megengedhető.","B – indokolható.","C – bűn.","D – abszolút tilos."],"answer":["A","B"]},
+        {"question":"<b>Többszörös választás</b><br> Az élet szentségének elve alapján az eutanázia gyakorlása …","choices":["A – abszolút tilos.","B – indokolt.","C – megengedhetetlen.","D – megalapozott."],"answer":["A","C"]},
+        {"question":"<b>Többszörös választás</b><br> Az élet szentségének doktrínája alapján az emberi élet értéke független ….","choices":["A – annak várható hosszától.","B – a még várható életévek számától.","C – az érintett személy egészségi állapotától.","D – az átélt fájdalmak és szenvedések mértékétől."],"answer":["A","B","C","D"]},
+        {"question":"<b>Többszörös választás</b><br> A hospice ellátás célja: …","choices":["A – az életminőség javítása.","B – az élet meghosszabbítása.","C – az élet megrövidítése.","D – megfelelő palliatív terápia alkalmazása."],"answer":["A","D"]},
+        {"question":"<b>Többszörös választás</b><br> A szabad nemválasztás elleni érvek: …","choices":["A – a gyermek jóléte.","B – a gyermek születési sorrendje.","C – természetesség.","D – a nemi arányok kiegyenlítettek."],"answer":["A","B"]},
+        {"question":"<b>Többszörös választás</b><br> Az élet szentségének elve szerint …","choices":["A – csak a szenvedésektől, fájdalmaktól mentes élet az értékes.","B – az emberi élet fájdalmakkal és szenvedésekkel együtt is értékes.","C – az élet önmagában értékes.","D – csak az emberi méltóságban megélt élet értékes."],"answer":["B","C"]},
+        {"question":"<b>Többszörös választás</b><br> Az abortuszvitában a konzervatív csoport képviselői szerint …","choices":["A – a megtermékenyített petesejt még nem személy.","B – az újszülött már személy.","C – a fogamzás és a születés között lehetetlen olyan nem önkényes határvonalat húzni, amely előtt a fejlődő lény még nem személy, de amely után már személy.","D – a megtermékenyített petesejt már személy."],"answer":["B","C","D"]},
+        {"question":"<b>Többszörös választás</b><br> Az abortuszvitában a liberális csoport képviselői szerint…","choices":["A – a megtermékenyített petesejt még nem személy.","B – az újszülött már személy.","C – a fogamzás és a születés között lehetetlen olyan nem önkényes határvonalat húzni, amely előtt a fejlődő lény még nem személy, de amely után már személy.","D – a megtermékenyített petesejt már személy."],"answer":["A","B","C"]},
+        {"question":"<b>Többszörös választás</b><br> Az autonóm döntéshez egyszerre szükséges az autonóm … jelenléte.","choices":["A – tisztánlátás","B – gondolkodás","C – akarat","D – identitás","E – cselekvés"],"answer":["B","C","E"]},
+        {"question":"<b>Többszörös választás</b><br> A transzplantációt övező etikai dilemmákat alapvetően a(z) … hívta életre.","choices":["A – orvosi technológia fejlődése","B – antibakteriális szerek elterjedése","C – hospice megjelenése","D – modern biológia"],"answer":["A","D"]},
+        {"question":"<b>Többszörös választás</b><br> A halál körültekintő megragadásához a bioetika figyelembe veszi a…olvasatokat is.","choices":["A – teológiai","B – morális","C – biológiai","D – gazdasági","E – politikai"],"answer":["A","B","C"]},
+        {"question":"<b>Többszörös választás</b><br> A tájékozott beleegyezés elve a következő alapelvekből következik …","choices":["A – autonómia tisztelete.","B – „Ne árts!”","C – egyenlő bánásmódot!","D – információ szabadság."],"answer":["A","B"]},
+        {"question":"<b>Többszörös választás</b><br> A paternalista álláspont …","choices":["A – hatalmi aszimmetriákat hoz létre.","B – régi hagyományokon alapszik.","C – mindenkiről gondoskodni kíván.","D – mindenkinek jót tesz."],"answer":["A","B"]},
+        {"question":"<b>Többszörös választás</b><br> A szerveink nem tekinthetőek saját tulajdonunknak, mert nem …","choices":["A – mérhetőek meg.","B – idegeníthetőek el.","C – adható meg a csereértékük.","D – látjuk őket."],"answer":["B","C"]},
+        {"question":"<b>Többszörös választás</b><br> Az erkölcs és a jog heterogén társadalmakban …","choices":["A – nem esik egybe.","B – egybeesik.","C – kizárja egymást.","D – elkülönül."],"answer":["A","D"]},
+        {"question":"<b>Többszörös választás</b><br> A szelekciós kritériumok …","choices":["A – legtöbbjét az emberi élet egyenlőségének elve érvényteleníti.","B – széles körű társadalmi konszenzuson alapulnak.","C – alapjaiban erkölcsileg nem védhetők","D – segítségével leegyszerűsödnek a döntéshelyzetek."],"answer":["A","C"]},
+        {"question":"<b>Többszörös választás</b><br> A donorkártyával való beleegyezés (opting-in vagy contracting-in), lényege az, hogy: …","choices":["A – aki életében nem adott kifejezett írásos hozzájárulást szerveinek halála utáni felhasználására, annak szervei nem eltávolíthatók.","B – ezzel olyan dokumentumot hoz létre, amelyen pontosan fel van tüntetve, hogy az ember halála után milyen szervei vehetők ki és használhatók holttestéből.","C – a rendelkező személy még életében megmondja, hogy kinek vagy milyen betegségben szenvedőnek adja át szerveit halálát követően.","D – ez a szervadományozás ajándékozási modellje, mert eszerint szervek ajándékozása történik a felajánló, vagy ennek hiányában esetleg a hozzátartozó beleegyezésével."],"answer":["A","B","C"]},
+        {"question":"<b>Többszörös választás</b><br> A kulturalizmus álláspontja szerint …","choices":["A – az erkölcsi jó nem más, mint az, ami a többség által társadalmilag elfogadott az adott kultúrában.","B – minden kultúra, életmód egyedi, ezért saját terminusain keresztül kell értelmezni, elemezni.","C – az erkölcs nem kulturális produktum, hanem objektív érték.","D – morális ítéleteink nem mások, mint személyes érzéseink kifejeződései."],"answer":["A","B"]},
+        {"question":"<b>Többszörös választás</b><br> Az emotivizmus szerint …","choices":["A – minden emberben létezik egy olyan képesség, mely segítségével közvetlenül és bizonyossággal felismerjük az erkölcsi értékeket, a jót és a rosszat.","B – ahhoz, hogy erkölcsi kérdésekben állást foglalhassunk, előre feltételeznünk kell egy értékrendszert.","C – az erkölcsi ítéletek pozitív és negatív érzelmeket fejeznek ki.","D – az adott ember kultúrájának normái, értékei, szokásai, tudása magasabb rendű, mint más emberek kultúrájának ugyanezen megfelelői."],"answer":["B","C"]},
+    ];
+          
+    let questions = [];
+    let currentQuestion = 0;
+    let score = 0;
+    let timer = null;
+    let timeLeft = 60;
+    let selectedAnswers = [];
+    const userAnswers = [];
+    let isProcessingAnswer = false;
+
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const resultEl = document.getElementById("result");
+    const timerEl = document.getElementById("timer");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function startQuiz(numQuestions) {
+      let availableQuestions = allQuestions.map((q, idx) => {
+        const clonedQuestion = {
+          ...q,
+          index: idx,
+          choices: [...q.choices],
+          answer: Array.isArray(q.answer) 
+            ? [...q.answer].sort() 
+            : parseCorrectAnswers(q.answer)
+        };
+        return clonedQuestion;
+      });
+      
+      let unusedQuestions = availableQuestions.filter(q => !usedQuestionIndexes_jarvanytan.includes(q.index));
+      
+      if (unusedQuestions.length < numQuestions) {
+        usedQuestionIndexes_jarvanytan = [];
+        let remainingCount = numQuestions - unusedQuestions.length;
+        let remainingPool = availableQuestions.filter(q =>
+          !unusedQuestions.some(sq => sq.index === q.index)
+        );
+        let additionalQuestions = remainingPool.slice(0, remainingCount);
+        unusedQuestions = unusedQuestions.concat(additionalQuestions);
+      }
+      
+      questions = shuffleArray([...unusedQuestions]).slice(0, numQuestions);
+      
+      currentQuestion = 0;
+      score = 0;
+      userAnswers.length = 0;
+      isProcessingAnswer = false;
+      quiz.style.display = "block";
+      resultEl.innerHTML = "";
+      restartBtn.style.display = "none";
+      showQuestion();
+    }
+
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function parseCorrectAnswers(answerString) {
+      let answerPart = answerString.split(/[–-]/)[0].trim();
+      answerPart = answerPart.replace(/és|és az|és a/gi, ',');
+      const letters = answerPart.match(/\b[A-Z]\b/g) || [];
+      return [...new Set(letters)].sort();
+    }
+
+    function extractChoiceLetter(choice) {
+      const match = choice.match(/^([A-Z])\s*[–-]/);
+      return match ? match[1] : null;
+    }
+    
+    function choicesHaveLetterPrefixes(choices) {
+      return choices.every(choice => extractChoiceLetter(choice) !== null);
+    }
+
+    function startTimer() {
+      timeLeft = 60;
+      timerEl.textContent = `Hátralévő idő: ${timeLeft} mp`;
+      timer = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `Hátralévő idő: ${timeLeft} mp`;
+        if (timeLeft === 0) {
+          clearInterval(timer);
+          timer = null;
+          if (!isProcessingAnswer) {
+            handleTimeout();
+          }
+        }
+      }, 1000);
+    }
+
+    function showQuestion() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      startTimer();
+      selectedAnswers = [];
+      
+      const q = questions[currentQuestion];
+      questionEl.innerHTML = q.question;
+      answersEl.innerHTML = "";
+
+      let choicesToShow = [...q.choices];
+
+      const isTrueFalse =
+        q.choices.length === 2 &&
+        q.choices.includes("Igaz") &&
+        q.choices.includes("Hamis");
+      
+      const isAsszociation = q.question.includes("Asszociáció");
+      const isMultipleChoices = q.question.includes("Többszörös választás");
+      const isRelationAnalysis = q.question.includes("Reláció analízis");
+      const hasLetterPrefixes = choicesHaveLetterPrefixes(q.choices);
+
+      if (!isTrueFalse && !isAsszociation && !isMultipleChoices && !isRelationAnalysis && !hasLetterPrefixes) {
+        choicesToShow = shuffleArray([...q.choices]);
+      }
+
+      choicesToShow.forEach((choice, index) => {
+        const answerItem = document.createElement("div");
+        answerItem.className = "answer-item";
+        
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.id = `choice-${index}`;
+        checkbox.value = choice;
+        checkbox.onchange = () => {
+          if (checkbox.checked) {
+            selectedAnswers.push(choice);
+            answerItem.classList.add("selected");
+          } else {
+            selectedAnswers = selectedAnswers.filter(a => a !== choice);
+            answerItem.classList.remove("selected");
+          }
+        };
+        
+        const label = document.createElement("label");
+        label.htmlFor = `choice-${index}`;
+        label.textContent = choice;
+        
+        answerItem.appendChild(checkbox);
+        answerItem.appendChild(label);
+        
+        answerItem.onclick = (e) => {
+          if (e.target !== checkbox && e.target !== label) {
+            checkbox.checked = !checkbox.checked;
+            checkbox.dispatchEvent(new Event('change'));
+          }
+        };
+        
+        answersEl.appendChild(answerItem);
+      });
+
+      const submitBtn = document.createElement("button");
+      submitBtn.id = "submitBtn";
+      submitBtn.textContent = "Válasz beküldése";
+      submitBtn.onclick = () => handleAnswer();
+      answersEl.appendChild(submitBtn);
+    }
+
+    function handleAnswer() {
+        if (isProcessingAnswer) return;
+        isProcessingAnswer = true;
+
+        if (timer) {
+            clearInterval(timer);
+            timer = null;
+        }
+
+        const q = questions[currentQuestion];
+        const correctLetters = Array.isArray(q.answer) ? [...q.answer].sort() : [q.answer];
+
+        // FIX APPLIED HERE:
+        const selectedLetters = selectedAnswers
+            .map(choice => {
+                const letter = extractChoiceLetter(choice);
+                return letter !== null ? letter : choice;
+            })
+            .sort();
+
+        const isCorrect = JSON.stringify(selectedLetters) === JSON.stringify(correctLetters);
+
+        if (isCorrect) {
+            score++;
+            if (!usedQuestionIndexes_jarvanytan.includes(q.index)) {
+                usedQuestionIndexes_jarvanytan.push(q.index);
+                localStorage.setItem('usedQuestions_jarvanytan_vizsga', JSON.stringify(usedQuestionIndexes_jarvanytan));
+            }
+        }
+
+        const userAnswerString = selectedLetters.length > 0
+            ? selectedLetters.join(", ")
+            : "Nincs válasz";
+        userAnswers.push(userAnswerString);
+
+        currentQuestion++;
+        isProcessingAnswer = false;
+
+        if (currentQuestion < questions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+
+    function handleTimeout() {
+      if (isProcessingAnswer) return;
+      isProcessingAnswer = true;
+      
+      const q = questions[currentQuestion];
+      userAnswers.push("Időtúllépés");
+      
+      if (!usedQuestionIndexes_jarvanytan.includes(q.index)) {
+        usedQuestionIndexes_jarvanytan.push(q.index);
+        localStorage.setItem('usedQuestions_jarvanytan_vizsga', JSON.stringify(usedQuestionIndexes_jarvanytan));
+      }
+      
+      currentQuestion++;
+      isProcessingAnswer = false;
+      
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      timerEl.textContent = "";
+      
+      quiz.style.display = "none";
+      let percent = Math.round((score / questions.length) * 100);
+      
+      let scoreClass, message, emoji;
+      if (percent >= 90) {
+        scoreClass = "excellent";
+        message = "Kiváló teljesítmény!";
+        emoji = "🎉";
+      } else if (percent >= 70) {
+        scoreClass = "good";
+        message = "Jó munka!";
+        emoji = "👍";
+      } else {
+        scoreClass = "needs-work";
+        message = "Több gyakorlás szükséges";
+        emoji = "📚";
+      }
+      
+      // Score card with SVG ring
+      const circumference = 2 * Math.PI * 80;
+      const offset = circumference - (percent / 100) * circumference;
+      
+      let html = `
+        <div class="score-card">
+          <div class="score-circle-wrapper">
+            <svg class="score-ring" viewBox="0 0 180 180">
+              <defs>
+                <linearGradient id="gradient-excellent" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style="stop-color:#10b981"/>
+                  <stop offset="100%" style="stop-color:#059669"/>
+                </linearGradient>
+                <linearGradient id="gradient-good" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style="stop-color:#3b82f6"/>
+                  <stop offset="100%" style="stop-color:#2563eb"/>
+                </linearGradient>
+                <linearGradient id="gradient-needs-work" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style="stop-color:#f59e0b"/>
+                  <stop offset="100%" style="stop-color:#d97706"/>
+                </linearGradient>
+              </defs>
+              <circle class="score-ring-bg" cx="90" cy="90" r="80"/>
+              <circle class="score-ring-progress ${scoreClass}" cx="90" cy="90" r="80" 
+                      stroke-dasharray="${circumference}" 
+                      stroke-dashoffset="${offset}"/>
+            </svg>
+            <div class="score-inner ${scoreClass}">
+              <div class="score-number">${score}/${questions.length}</div>
+              <div class="score-percent">${percent}%</div>
+              <div class="score-label">pontosság</div>
+            </div>
+          </div>
+          <div class="score-message">${emoji} ${message}</div>
+          <div class="score-subtitle">Teszt befejezve</div>
+        </div>
+      `;
+      
+      // Review cards
+      html += "<div class='review'>";
+      questions.forEach((q, index) => {
+        const correctLetters = Array.isArray(q.answer) ? q.answer : [q.answer];
+        const user = userAnswers[index] || "Nincs válasz";
+        
+        // Determine card status
+        let userLetterList = [];
+        let isFullyCorrect = false;
+        let isPartiallyCorrect = false;
+        
+        if (user !== "Nincs válasz" && user !== "Időtúllépés") {
+          userLetterList = user.split(", ");
+          const sortedUser = [...userLetterList].sort();
+          const sortedCorrect = [...correctLetters].sort();
+          isFullyCorrect = JSON.stringify(sortedUser) === JSON.stringify(sortedCorrect);
+          
+          if (!isFullyCorrect) {
+            isPartiallyCorrect = userLetterList.some(l => correctLetters.includes(l));
+          }
+        }
+        
+        let cardClass = "card-incorrect";
+        if (isFullyCorrect) cardClass = "card-correct";
+        else if (isPartiallyCorrect) cardClass = "card-partial";
+        
+        const animationDelay = `animation-delay: ${index * 0.1}s`;
+        
+        // Build user answers HTML
+        let userAnswersHtml = "";
+        if (user === "Nincs válasz" || user === "Időtúllépés") {
+          userAnswersHtml = `
+            <div class="answer-line">
+              <div class="answer-icon icon-incorrect">✗</div>
+              <div class="answer-text text-incorrect">${user}</div>
+            </div>
+          `;
+        } else {
+          // Show user's selected answers
+          userLetterList.forEach(letter => {
+            const choice = q.choices.find(c => extractChoiceLetter(c) === letter);
+            const choiceText = choice || letter;
+            const isCorrect = correctLetters.includes(letter);
+            const iconClass = isCorrect ? "icon-correct" : "icon-incorrect";
+            const textClass = isCorrect ? "text-correct" : "text-incorrect";
+            const icon = isCorrect ? "✓" : "✗";
+            
+            userAnswersHtml += `
+              <div class="answer-line">
+                <div class="answer-icon ${iconClass}">${icon}</div>
+                <div class="answer-text ${textClass}">${choiceText}</div>
+              </div>
+            `;
+          });
+          
+          // Show missed answers
+          const missedLetters = correctLetters.filter(letter => !userLetterList.includes(letter));
+          missedLetters.forEach(letter => {
+            const choice = q.choices.find(c => extractChoiceLetter(c) === letter);
+            const choiceText = choice || letter;
+            
+            userAnswersHtml += `
+              <div class="answer-line">
+                <div class="answer-icon icon-missed">!</div>
+                <div class="answer-text text-missed">${choiceText} (kimaradt)</div>
+              </div>
+            `;
+          });
+        }
+        
+        // Build correct answers HTML
+        let correctAnswersHtml = "";
+        correctLetters.forEach(letter => {
+          const choice = q.choices.find(c => extractChoiceLetter(c) === letter);
+          const choiceText = choice || letter;
+          
+          correctAnswersHtml += `
+            <div class="answer-line">
+              <div class="answer-icon icon-correct">✓</div>
+              <div class="answer-text correct-answer-text">${choiceText}</div>
+            </div>
+          `;
+        });
+        
+        // Clean question text (remove the Hibakeresés prefix for cleaner display)
+        const cleanQuestion = q.question.replace(/<b>Hibakeresés<\/b><br>\s*/i, '');
+        
+        html += `
+          <div class="review-card ${cardClass}" style="${animationDelay}">
+            <div class="review-header">
+              <div class="review-number">${index + 1}</div>
+              <div class="review-question">${cleanQuestion}</div>
+            </div>
+            <div class="review-section">
+              <div class="review-section-title">A te válaszod</div>
+              ${userAnswersHtml}
+            </div>
+            <div class="review-section correct-answers-section">
+              <div class="review-section-title">Helyes válasz${correctLetters.length > 1 ? 'ok' : ''}</div>
+              ${correctAnswersHtml}
+            </div>
+          </div>
+        `;
+      });
+      html += "</div>";
+      
+      resultEl.innerHTML = html;
+      restartBtn.style.display = "inline-block";
+    }
+
+    restartBtn.onclick = () => {
+      const num = prompt("Hány kérdéssel szeretnél tesztelni?", "20");
+      const numQuestions = parseInt(num) || 20;
+      startQuiz(numQuestions);
+    };
+
+    const num = prompt("Hány kérdéssel szeretnél tesztelni?", "20");
+    const numQuestions = parseInt(num) || 20;
+    startQuiz(numQuestions);
+  </script>
+
+</body>
+</html>

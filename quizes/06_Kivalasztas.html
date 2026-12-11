@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>Kortan kiválasztás 2025 Vizsga Kvíz</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 700px; margin: auto; background: #f2f2f2; }
+    h1 { text-align: center; color: #333; }
+    .question { margin-bottom: 20px; font-size: 22px; font-weight: bold; color: #444; }
+    .answers { display: flex; flex-direction: column; align-items: stretch; margin-bottom: 20px; }
+    .answers button { margin: 8px 0; padding: 12px; font-size: 18px; cursor: pointer; background: #fff; border: 2px solid #ccc; border-radius: 8px; transition: all 0.3s ease; }
+    .answers button:hover { background: #e0f7fa; border-color: #00acc1; }
+    .answers button.selected { background: #00acc1; color: white; border-color: #007c91; }
+    #timer { font-size: 20px; margin-bottom: 15px; color: #d32f2f; text-align: center; }
+    #result { font-size: 24px; margin-top: 30px; text-align: center; color: #333; }
+    .review { text-align: left; margin-top: 20px; }
+    .review div { margin-bottom: 15px; }
+    .correct { color: green; }
+    .incorrect { color: red; }
+    #restartBtn { margin-top: 20px; padding: 10px 20px; font-size: 18px; background: #2196f3; color: white; border: none; border-radius: 8px; cursor: pointer; }
+    #restartBtn:hover { background: #1976d2; }
+  </style>
+</head>
+<body>
+  <h1>Kortan kiválasztás 2025 Vizsga Kvíz</h1>
+  <div id="timer"></div>
+  <div id="quiz">
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+  </div>
+  <div id="result"></div>
+  <button id="restartBtn" style="display:none;">Teszt újra</button>
+
+  <script>
+    let usedQuestionIndexes_pszicho = JSON.parse(localStorage.getItem('usedQuestions_kortan_kivalasztas_vizsga')) || [];
+    const allQuestions = [
+      {"question":"<b>Egyszerű választás</b><br> Hydronephrosist okozhat:","choices":["Akut glomerulonephritis","Krónikus veseelégtelenség","Akut glomerulonephritis","Vesekő","Akut pyelonephritis"],"answer":"Vesekő"},
+      {"question":"<b>Egyszerű választás</b><br> Astenuriáról beszélünk, ha:","choices":["nagy mennyiségű, híg vizelet ürül","kis mennyiségű, koncentrált vizelet ürül","megnő a Na és K ürítése","nő a foszfát ürítés","a vizelet ozmotikus koncentrációja azonos az ultrafiltrátummal"],"answer":"a vizelet ozmotikus koncentrációja azonos az ultrafiltrátummal"},
+      {"question":"<b>Egyszerű választás</b><br> Metabolikus acidózist okoz:","choices":["légzőközpont bénulása","diabetes","CO2 belégzés","hányás","magaslati levegő"],"answer":"diabetes"},
+      {"question":"<b>Egyszerű választás</b><br> Nephrosis szindrómára nem jellemző:","choices":["Proteinuria","Hematuria","Hypoalbuminaemia","Ödéma","Hyperlipidaemia"],"answer":"Hematuria"},
+      {"question":"<b>Egyszerű választás</b><br> A nephrosis szindróma legjellemzőbb tünete:","choices":["Hematuria","Masszív proteinuria","Láz","Oliguria"],"answer":"Masszív proteinuria"},
+      {"question":"<b>Egyszerű választás</b><br> A renovascularis hipertónia oka:","choices":["Prosztata megnagyobbodása","Veseerek szűkülete","Diabetes mellitus","Pajzsmirigy túlműködés"],"answer":"Veseerek szűkülete"},
+      {"question":"<b>Egyszerű választás</b><br> Akut veseelégtelenség prerenalis oka:","choices":["Akut glomerulonephritis","Prosztata hypertrophia","Shock","Hemoglobinuria"],"answer":"Shock"},
+      {"question":"<b>Egyszerű választás</b><br> Krónikus pyelonephritisre jellemző:","choices":["Gyors lefolyás","Csak vírus okozhatja","Hypostenuria","Nem jár hegesedéssel"],"answer":"Hypostenuria"},
+      {"question":"<b>Egyszerű választás</b><br> A vesekőképződés egyik fontos rizikófaktora:","choices":["Hypokalemia","Alacsony fehérjebevitel","Köszvény","Hyperthyreosis"],"answer":"Köszvény"},
+      {"question":"<b>Egyszerű választás</b><br> Melyik állapot vezet respiratorikus acidózishoz?","choices":["Tartós hányás","Hyperventiláció","Morfinmérgezés","Szódabikarbóna fogyasztása"],"answer":"Morfinmérgezés"},
+      {"question":"<b>Egyszerű választás</b><br> Mi az urethritis egyik leggyakoribb tünete?","choices":["Polyuria","Dysuria","Proteinuria","Láz"],"answer":"Dysuria"},
+      {"question":"<b>Egyszerű választás</b><br> Stressz inkontinenciára jellemző:","choices":["Hyperaktív detrusor","Reflexes hólyagműködés","Köhögésre elcseppenő vizelet","Idegrendszeri károsodás okozza"],"answer":"Köhögésre elcseppenő vizelet"},
+      {"question":"<b>Egyszerű választás</b><br> Melyik jellemző leginkább a glomerulonephritisre?","choices":["Csak fehérvérsejtek jelennek meg a vizeletben","Hematuria, proteinuria és cylinderek","Nincs hypertonia","Csak vírus okozhatja"],"answer":"Hematuria, proteinuria és cylinderek"},
+      {"question":"<b>Egyszerű választás</b><br> Nephrosis szindróma esetén melyik tünet dominál?","choices":["Nagyfokú hematuria","Nagyfokú proteinuria","Polyuria","Gyakori láz"],"answer":"Nagyfokú proteinuria"},
+      {"question":"<b>Egyszerű választás</b><br> Mi jellemző az akut tubuláris nekrózisra?","choices":["Főleg autoimmun folyamat","Ischaemia vagy toxinok okozhatják","Csak vírusfertőzés miatt alakul ki","Kizárólag gyermekkorban jelentkezik"],"answer":"Ischaemia vagy toxinok okozhatják"},
+      {"question":"<b>Egyszerű választás</b><br> Mi NEM vezet prerenalis akut veseelégtelenséghez?","choices":["Shock","Szívelégtelenség","Exsiccosis","Ureterkő okozta elzáródás"],"answer":"Ureterkő okozta elzáródás"},
+      {"question":"<b>Egyszerű választás</b><br> Krónikus veseelégtelenségben miért csökken a Ca²⁺ szint?","choices":["Vesében fokozott D-vitamin aktiváció","Fokozott csontképzés","Csökkent foszfátürítés → hyperfoszfatémia","Csökkent ADH-termelés"],"answer":"Csökkent foszfátürítés → hyperfoszfatémia"},
+      {"question":"<b>Egyszerű választás</b><br> Mi jellemző húgyúti fertőzésre?","choices":["Magas GFR","Fvs, baktériumok a vizeletben","Csak férfiaknál fordul elő","Nem okoz dysuriát"],"answer":"Fvs, baktériumok a vizeletben"},
+      {"question":"<b>Egyszerű választás</b><br> Melyik NEM hajlamosít vesekőre?","choices":["Köszvény","Oxalátban gazdag étrend","Vizeletpangás","Hipokalémia"],"answer":"Hipokalémia"},
+      {"question":"<b>Egyszerű választás</b><br> Melyik inkontinenciára jellemző a hiperaktív detrusor?","choices":["Stressz inkontinencia","Reflex inkontinencia","Túlfolyásos inkontinencia","Késztetéses (urge) inkontinencia"],"answer":"Késztetéses (urge) inkontinencia"},
+
+      {"question":"<b>Hibakeresés</b><br> A glomerulusfiltrációs ráta (GFR) csökken:","choices":["Ha kisebb a működő nefronok száma","Ha elzáródik a húgyvezeték","Ha csökken az arteriola afferensben a vérnyomás","Ha csökken a plazma fehérjekoncentrációja"],"answer":"Ha csökken a plazma fehérjekoncentrációja"},
+      {"question":"<b>Hibakeresés</b><br> Acut veseelégtelenséget okozhat:","choices":["Incompatibilis transzfúzió","Hypovolaemiás shock","Akut pyelonephritis","Nehézfémsó mérgezés"],"answer":"Akut pyelonephritis"},
+      {"question":"<b>Hibakeresés</b><br> Híg vizelet képződésekor:","choices":["A vér ADH szintje alacsony","A Henle kacs kezdetén a koncentráció 300 mosmol/l","A Henle kacs hurokszerű szakaszán a koncentráció 1200 mosmol/l","A gyüjtőcsatornában a koncentráció 50 mosmol/l is lehet"],"answer":"A Henle kacs hurokszerű szakaszán a koncentráció 1200 mosmol/l"},
+      {"question":"<b>Hibakeresés</b><br> Metabolikus acidózist okozhat:","choices":["hasmenés","fokozott izommunka","hányás","diabetes"],"answer":"hányás"},
+      {"question":"<b>Hibakeresés</b><br> A GFR-re jellemző?","choices":["Normál értéke kb. 120 ml/perc","A glomeruláris nyomás befolyásolja","Inulin-clearance-szel meghatározható","ADH közvetlenül emeli a GFR-t"],"answer":"ADH közvetlenül emeli a GFR-t"},
+      {"question":"<b>Hibakeresés</b><br> A glomerulonephritisre jellemző?","choices":["Ödéma","Hypertonia","Leukocyták és baktériumok nagy számban","Hematuria"],"answer":"Leukocyták és baktériumok nagy számban"},
+      {"question":"<b>Hibakeresés</b><br> Nephrosis szindrómában látjuk?","choices":["Masszív proteinuria","Ödéma","Magas vérzsírszint","Mindig magas láz kíséri"],"answer":"Mindig magas láz kíséri"},
+      {"question":"<b>Hibakeresés</b><br> Akut tubuláris necrosisra jellemző:","choices":["Ischaemia okozhatja","Nefrotoxinok is okozhatják","Tubulussejtek károsodása","Magas GFR érték"],"answer":"Magas GFR érték"},
+      {"question":"<b>Hibakeresés</b><br> Melyik jellemző krónikus pyelonephritisre:","choices":["Hypostenuria","Hegesedés","FVS a vizeletben","Láz, derékfájdalom, hidegrázás"],"answer":"Láz, derékfájdalom, hidegrázás"},
+      {"question":"<b>Hibakeresés</b><br> Renalis hipertóniára jellemző:","choices":["A GFR csökken","A renin termelődése nő","Angiotenzin II szintje nő","ANP okozza"],"answer":"ANP okozza"},
+      {"question":"<b>Hibakeresés</b><br> Akut veseelégtelenség prerenalis okai:","choices":["Vesekő okozta elzáródás","Exsiccosis","Szívelégtelenség","Shock"],"answer":"Vesekő okozta elzáródás"},
+      {"question":"<b>Hibakeresés</b><br> Melyik jellemző az uraemiára:","choices":["Hyperkalaemia","Metabolikus acidózis","Magas Ca²⁺ szint","Anaemia"],"answer":"Magas Ca²⁺ szint"},
+      {"question":"<b>Hibakeresés</b><br> Húgyúti fertőzésben:","choices":["FVS a vizeletben","Baktériumok lehetnek jelen","Mindig nagyfokú proteinuria","Pollakisuria"],"answer":"Mindig nagyfokú proteinuria"},
+      {"question":"<b>Hibakeresés</b><br> Nephrolythiasis (vesekő) esetén mi jellemző:","choices":["Lehet Ca-oxalát eredetű","Oxalátban gazdag étrend hajlamosít","Pangás hajlamosító tényező","Zsíros étrend a fő ok"],"answer":"Zsíros étrend a fő ok"},
+      {"question":"<b>Hibakeresés</b><br> Sav-bázis zavarok:","choices":["Metabolikus acidózisban hiperventiláció alakul ki","Respiratorikus alkalózis oka lehet a hiperventiláció","Metabolikus alkalózist hányás is okozhat","Respiratorikus acidózis kompenzációja hiperventiláció"],"answer":"Respiratorikus acidózis kompenzációja hiperventiláció"},
+      {"question":"<b>Hibakeresés</b><br> ADH-ról:","choices":["Növeli a víz visszaszívását","Növeli a GFR-t","Hatására a vizelet töményebb lesz","Fokozza a gyűjtőcsatornák vízáteresztő képességét"],"answer":"Növeli a GFR-t"},
+      {"question":"<b>Hibakeresés</b><br> A stressz inkontinenciára jellemző:","choices":["Köhögésre/tüsszentésre vizeletcsepegés","Oka lehet a medencefenék gyengesége","Hiperaktív detrusor okozza","Menopauza hajlamosító tényező"],"answer":"Hiperaktív detrusor okozza"},
+      {"question":"<b>Hibakeresés</b><br> Dialízis:","choices":["Eltávolítja a salakanyagokat","Eltávolítja a fölösleges vizet","A fehérjék szabadon átjutnak a membránon","Elektrolit-egyensúlyt rendez"],"answer":"A fehérjék szabadon átjutnak a membránon"},
+      {"question":"<b>Hibakeresés</b><br> Folyadék- és elektrolit-háztartás:","choices":["Exsiccosis esetén ADH termelődés fokozódik","Hyperosmolaritás csökkenti az ADH szintet","Hyperosmolaritás szomjúságérzést vált ki","Hypervolaemia esetén ANP szint nő"],"answer":"Hyperosmolaritás csökkenti az ADH szintet"},
+      {"question":"<b>Hibakeresés</b><br> Manifeszt veseelégtelenségben:","choices":["Csökken a kalcium","A kreatinin 4-5-szöröse lehet a normálhat","A kálium 2-3 mmol/l","A GFR 20-25 ml/perc"],"answer":"A kálium 2-3 mmol/l"},
+
+      {"question":"<b>Társítás: Vesebetegségek</b><br> Hypertónia kíséri","choices":["akut pyelonephritis","akut glomerulonephritis","mindkettő","egyik sem"],"answer":"akut glomerulonephritis"},
+      {"question":"<b>Társítás: Vesebetegségek</b><br> Magas láz kísérheti","choices":["akut pyelonephritis","akut glomerulonephritis","mindkettő","egyik sem"],"answer":"akut pyelonephritis"},
+      {"question":"<b>Társítás: Vesebetegségek</b><br> Tüszős mandulagyulladás után jelentkezhet","choices":["akut pyelonephritis","akut glomerulonephritis","mindkettő","egyik sem"],"answer":"akut glomerulonephritis"},
+      {"question":"<b>Társítás: Vesebetegségek</b><br> Hátterében közvetve vagy közvetlenül bakteriális kórokozók állnak","choices":["akut pyelonephritis","akut glomerulonephritis","mindkettő","egyik sem"],"answer":"mindkettő"},
+      {"question":"<b>Társítás: Vesebetegségek</b><br> Akut veseelégtelenséghez vezethet","choices":["akut pyelonephritis","akut glomerulonephritis","mindkettő","egyik sem"],"answer":"akut glomerulonephritis"},
+      {"question":"<b>Társítás: Vesebetegségek</b><br> Urémiához vezethet","choices":["akut pyelonephritis","akut glomerulonephritis","mindkettő","egyik sem"],"answer":"akut glomerulonephritis"},
+      {"question":"<b>Társítás: Vesebetegségek</b><br> Isosthenuriát okoz","choices":["akut pyelonephritis","akut glomerulonephritis","mindkettő","egyik sem"],"answer":"egyik sem"},
+      {"question":"<b>Társítás: Vesebetegségek</b><br> Felszálló fertőzés okozza","choices":["akut pyelonephritis","akut glomerulonephritis","mindkettő","egyik sem"],"answer":"akut pyelonephritis"},
+      {"question":"<b>Társítás: Sav-bázis zavarok</b><br> Kussmaul-légzés","choices":["Metabolikus acidózis","Metabolikus alkalózis","Mindkettő","Egyik sem"],"answer":"Metabolikus acidózis"},
+      {"question":"<b>Társítás: Sav-bázis zavarok</b><br> Tartós hányás okozhatja","choices":["Metabolikus acidózis","Metabolikus alkalózis","Mindkettő","Egyik sem"],"answer":"Metabolikus alkalózis"},
+      {"question":"<b>Társítás: Sav-bázis zavarok</b><br> Hyperkalaemia","choices":["Metabolikus acidózis","Metabolikus alkalózis","Mindkettő","Egyik sem"],"answer":"Metabolikus acidózis"},
+      {"question":"<b>Társítás: Sav-bázis zavarok</b><br> Hipoventiláció a kompenzáció","choices":["Metabolikus acidózis","Metabolikus alkalózis","Mindkettő","Egyik sem"],"answer":"Metabolikus alkalózis"},
+      {"question":"<b>Társítás: Veseelégtelenség</b><br> Polyuriás szakasszal járhat","choices":["Akut veseelégtelenség","Krónikus veseelégtelenség","Mindkettő","Egyik sem"],"answer":"Mindkettő"},
+      {"question":"<b>Társítás: Veseelégtelenség</b><br> Anaemia jellemző","choices":["Akut veseelégtelenség","Krónikus veseelégtelenség","Mindkettő","Egyik sem"],"answer":"Krónikus veseelégtelenség"},
+      {"question":"<b>Társítás: Veseelégtelenség</b><br> Oliguria kialakulhat","choices":["Akut veseelégtelenség","Krónikus veseelégtelenség","Mindkettő","Egyik sem"],"answer":"Mindkettő"},
+      {"question":"<b>Társítás: Veseelégtelenség</b><br> GFR tartósan csökkent","choices":["Akut veseelégtelenség","Krónikus veseelégtelenség","Mindkettő","Egyik sem"],"answer":"Krónikus veseelégtelenség"},
+      {"question":"<b>Társítás: Vesegyulladások</b><br> FVS és baktériumok a vizeletben","choices":["Glomerulonephritis","Pyelonephritis","Mindkettő","Egyik sem"],"answer":"Pyelonephritis"},
+      {"question":"<b>Társítás: Vesegyulladások</b><br> Vvt, fehérje és cylinderek megjelenhetnek","choices":["Glomerulonephritis","Pyelonephritis","Mindkettő","Egyik sem"],"answer":"Glomerulonephritis"},
+      {"question":"<b>Társítás: Vesegyulladások</b><br> Láz és deréktáji fájdalom gyakori","choices":["Glomerulonephritis","Pyelonephritis","Mindkettő","Egyik sem"],"answer":"Pyelonephritis"},
+      {"question":"<b>Társítás: Vesegyulladások</b><br> Streptococcus fertőzés után kialakulhat","choices":["Glomerulonephritis","Pyelonephritis","Mindkettő","Egyik sem"],"answer":"Glomerulonephritis"},
+      {"question":"<b>Társítás: Vesemegbetegedések</b><br> Ödéma kialakulhat","choices":["Nephrosis szindróma","Nephrolythiasis","Mindkettő","Egyik sem"],"answer":"Nephrosis szindróma"},
+      {"question":"<b>Társítás: Vesemegbetegedések</b><br> Hematuria gyakori","choices":["Nephrosis szindróma","Nephrolythiasis","Mindkettő","Egyik sem"],"answer":"Nephrolythiasis"},
+      {"question":"<b>Társítás: Vesemegbetegedések</b><br> Hiperlipidaemia jellemző","choices":["Nephrosis szindróma","Nephrolythiasis","Mindkettő","Egyik sem"],"answer":"Nephrosis szindróma"},
+      {"question":"<b>Társítás: Vesemegbetegedések</b><br> Vesegörcs jellemző","choices":["Nephrosis szindróma","Nephrolythiasis","Mindkettő","Egyik sem"],"answer":"Nephrolythiasis"},
+      {"question":"<b>Társítás: Légzési sav-bázis zavarok</b><br> CO₂ retenció miatt alakul ki","choices":["Respiratorikus acidózis","Respiratorikus alkalózis","Mindkettő","Egyik sem"],"answer":"Respiratorikus acidózis"},
+      {"question":"<b>Társítás: Légzési sav-bázis zavarok</b><br> Oka lehet a pánikroham","choices":["Respiratorikus acidózis","Respiratorikus alkalózis","Mindkettő","Egyik sem"],"answer":"Respiratorikus alkalózis"},
+      {"question":"<b>Társítás: Légzési sav-bázis zavarok</b><br> Kompenzáció: vesék fokozott H⁺-kiválasztása","choices":["Respiratorikus acidózis","Respiratorikus alkalózis","Mindkettő","Egyik sem"],"answer":"Respiratorikus acidózis"},
+      {"question":"<b>Társítás: Légzési sav-bázis zavarok</b><br> COPD-ben gyakori","choices":["Respiratorikus acidózis","Respiratorikus alkalózis","Mindkettő","Egyik sem"],"answer":"Respiratorikus acidózis"},
+
+      {"question":"<b>Többszörös választás</b><br> Melyek az akut pyelonephritis tünetei?<br>1. Ödéma<br>2. Hypertonia<br>3. Nagyfokú proteinuria<br>4. Láz","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"D – csak a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Nephrotoxikus anyag lehet:<br>1. Nehézfém<br>2. Gombaméreg<br>3. Antibiotikum<br>4. Szénhidrát","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"A – az 1., 2., 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Akut tubuláris necrosist okozhat:<br>1. Shock<br>2. Myoglobinuria<br>3. Szerves oldószerek<br>4. Szódabikarbóna fogyasztása","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"A – az 1., 2., 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Melyek jellemzőek krónikus veseelégtelenségre?<br>1. Polyuria kezdetben<br>2. Anaemia<br>3. Hyperkalaemia<br>4. Magas GFR","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"A – az 1., 2., 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Metabolikus acidózis oka lehet:<br>1. Hasmenés<br>2. Hányás<br>3. Vesebetegség<br>4. Hyperventilláció","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Húgyúti fertőzés tünete lehet:<br>1. Pollakisuria<br>2. Fehérvérsejt a vizeletben<br>3. Vér a vizeletben<br>4. Hámsejtek","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"E – mind a négy válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Vesekőhöz vezethet:<br>1. Oxalátban gazdag étrend<br>2. Bakteriális fertőzés<br>3. Alacsony folyadékbevitel<br>4. C-vitamin hiány","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Uraemia tünetei:<br>1. Metabolikus acidózis<br>2. Hypokalaemia<br>3. Erythropoetin csökkenés<br>4. Metabolikus alkalózis","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Respiratorikus alkalózis oka lehet:<br>1. Krónikus hasmenés<br>2. Pánikroham<br>3. COPD<br>4. Magaslati levegő","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Túlfolyásos inkontinencia oka:<br>1. Detrusor hiperaktivitás<br>2. Prosztata megnagyobbodás<br>3. Gyenge medencefenék<br>4. Hólyagkimeneti szűkület","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Mi okozhat metabolikus acidózist?<br>1. Morfinmérgezés<br>2. Hasmenés<br>3. Savlekötők felszívódása<br>4. diabetes mellitus","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Uraemiában jellemző tünet:<br>1. bradycardia<br>2. szérum K+ csökken<br>3. tetánia<br>4. metabolikus alkalózis","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Akut veseelégtelenség renális oka:<br>1. akut glomerulonephritis<br>2. tubuláris nekrózis<br>3. masszív hemoglobinuria<br>4. a. renalis embolia","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"A – az 1., 2., 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> A nephrosis szindróma tünetei:<br>1. Proteinuria<br>2. Oedema<br>3. Hypoproteinaemia<br>4. Csökkent vérzsírszint","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"A – az 1., 2., 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Az ADH szekrécióját fokozza:<br>1. A bal pitvarfal feszülésének növekedése<br>2. Vér ozmotikus koncentrációjának növekedése<br>3. A vese JGA renin termelése<br>4. A bal pitvarfal feszülésének csökkenése","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Melyek a glomerulonephritis tünetei?<br>1. Ödéma<br>2. Hypertonia<br>3. Hematuria<br>4. Bőséges, tiszta vizelet","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"A – az 1., 2., 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Krónikus pyelonephritis jellemzői:<br>1. Hegesedés nincs a vesében<br>2. Anuriát okoz<br>3. Kizárólag vírus okozza<br>4. Hosszú ideig tünetmentes lehet","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"D – csak a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> A metabolikus acidózis okai:<br>1. Hányás<br>2. Shock<br>3. Szódabikarbóna fogyasztás<br>4. Diabetes mellitus","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Akut veseelégtelenség jellegzetes eltérései:<br>1. GFR 20–25 ml/perc<br>2. Metabolikus alkalózis<br>3. Hyperkalaemia<br>4. Visszafordíthatatlan","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Vesekőképződés rizikótényezői:<br>1. Oxalátban gazdag étrend<br>2. Húgysavszint emelkedés<br>3. Pangás<br>4. Vírusfertőzés","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"A – az 1., 2., 3. válasz helyes"},
+
+      {"question":"<b>Igaz-Hamis</b><br> A stresszinkontinencia lényegében hirtelen, sürgető vizelési ingert jelent, amelyet a hólyag akaratlan kiürülése követ.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Krónikus vesebetegségben szenvedőknél csökken az eritropoetin mennyisége, ami anaemiát okozhat.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A GFR csökkenése növeli a renintermelést.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A nephrosis szindrómában gyakori a nagyfokú ödéma.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Akut veseelégtelenségben a polyuriás fázis a regeneráció jele.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A respiratorikus acidózis első kompenzációja a tüdő hiperaktivitása.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Krónikus pyelonephritis mindig erős tünetekkel jár.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Az urethritis oka lehet Trichomonas fertőzés.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A vizelet legalacsonyabb pH-ja 3,0 lehet.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Az ADH növeli a víz visszaszívását.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Stressz inkontinenciában a probléma oka többnyire idegrendszeri károsodás.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> A vesekövek Ca-oxalát kristályból is állhatnak.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A glomerulonephritis gyakran posztstreptococcalis eredetű.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Nephrosis szindrómában a hematuria a fő tünet.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Az akut tubuláris necrosis ischaemia és toxinok miatt alakulhat ki.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Krónikus veseelégtelenségben a polyuria csak a végstádiumban jelentkezik.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> A respiratorikus acidózis kompenzációja a vesében H⁺ szekréció növekedése.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Cystitis nőknél gyakoribb, mert rövidebb az urethra.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Vesekő beékelődése vesegörcsöt okozhat.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> A stressz inkontinencia oka hiperaktív detrusor.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+
+      {"question":"<b>Relációanalízis</b><br> Haematuria esetén a vizeletben mindig lesz cylinder, mert a tubulusokba kerülő nagyobb molekulák felveszik a tubulusok alakját.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"D – az állítás hamis, az indoklás önmagában igaz"},
+      {"question":"<b>Relációanalízis</b><br> Alkalózisban csökken a vérplama szabad Ca koncentrációja, mert lúgos pH-n a fehérjék több Ca-ot kötnek.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Az arteria renalis szűkülete vérnyomásemelkedést okoz, mert a vesében hypoxia hatására fokozódik az erythropoetin termelés.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés"},
+      {"question":"<b>Relációanalízis</b><br> A hipercalcémia fokozza a Mg ionok visszaszívását, mert a Mg csak a proximális tubulusokban szívódik vissza.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> Az akut glomerulonephritisben csökken a GFR, mert a glomerulusok permeabilitása fokozódik.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"C – az állítás önmagában igaz, az indoklás hamis"},
+      {"question":"<b>Relációanalízis</b><br> Metabolikus acidózisban hiperventiláció alakul ki, mert a szervezet így csökkenti a vér CO₂-szintjét.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Krónikus veseelégtelenségben gyakori a hypocalcaemia, mert csökkent a D-vitamin aktiválása a vesében.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A nephrosis szindróma gyakran jár hyperlipidaemiával, mert a máj fokozottan termeli a lipoproteineket a fehérjevesztés kompenzálására.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A pyelonephritisben hematuria dominál, mert a kórokozók a glomerulusbasalmembránt károsítják.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> A húgyúti fertőzések nőknél gyakoribbak, mert rövidebb az urethrájuk.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Akut tubuláris nekrózisban a vizelet mennyisége az első napokban csökken, mert az elpusztult tubulussejtek elzárják a lumeneket.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A stressz inkontinencia oka a hiperaktív detrusor izom, mert a húgyhólyag túlérzékennyé válik.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> Respiratorikus alkalózis pánikroham során alakulhat ki, mert ilyenkor hipoventiláció lép fel.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"C – az állítás önmagában igaz, az indoklás hamis"},
+      {"question":"<b>Relációanalízis</b><br> Vesekő kialakulásában szerepet játszhat az alacsony folyadékbevitel, mert a vizelet koncentráltabbá válik.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A krónikus pyelonephritisben hypostenuria alakulhat ki, mert a tubulusok koncentrálóképessége károsodik.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Metabolikus alkalózis létrejöhet hányás következtében, mert ilyenkor a gyomor sósavtartalma csökken.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> A veseköves rohamot gyakran kíséri makroszkópos hematuria, mert a kő felsértheti a húgyutak nyálkahártyáját.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Akut veseelégtelenségben a vér káliumszintje csökken, mert a kálium a károsodott vesén keresztül fokozottan ürül.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> Nephrosis szindrómában jelentős ödéma alakul ki, mert nő a plazma albuminkoncentrációja.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"C – az állítás önmagában igaz, az indoklás hamis"},
+      {"question":"<b>Relációanalízis</b><br> Respiratorikus acidózis alakul ki erős hiperventiláció során, mert a túlzott légzés növeli a CO₂-szintet a vérben.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"}
+    ];
+          
+    let questions = [];
+    let currentQuestion = 0;
+    let score = 0;
+    let timer;
+    let timeLeft = 60;
+    let selectedAnswer = "";
+    const userAnswers = [];
+
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const resultEl = document.getElementById("result");
+    const timerEl = document.getElementById("timer");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function startQuiz(numQuestions) {
+      let availableQuestions = allQuestions.map((q, idx) => ({ ...q, index: idx }));
+      let unusedQuestions = availableQuestions.filter(q => !usedQuestionIndexes_pszicho.includes(q.index));
+      let selectedQuestions = [...unusedQuestions];
+      
+      if (unusedQuestions.length < numQuestions) {
+        // Ha nincs elég új kérdés, engedjük, hogy a régiek közül is válogasson
+        // unusedQuestions = availableQuestions;
+        usedQuestionIndexes_pszicho = [];
+
+        let remainingCount = numQuestions - unusedQuestions.length;
+
+        // Régiekből pótol, amik még nem szerepelnek a kiválasztottak között
+        let remainingPool = availableQuestions.filter(q =>
+          !unusedQuestions.some(sq => sq.index === q.index)
+        );
+
+        let additionalQuestions = remainingPool.slice(0, remainingCount);
+        unusedQuestions = unusedQuestions.concat(additionalQuestions);
+      }
+      
+      questions = shuffleArray(unusedQuestions).slice(0, numQuestions);
+      
+      currentQuestion = 0;
+      score = 0;
+      userAnswers.length = 0;
+      quiz.style.display = "block";
+      resultEl.innerHTML = "";
+      restartBtn.style.display = "none";
+      showQuestion();
+    }
+
+    function shuffleArray(array) {
+      //return array.sort(() => Math.random() - 0.5);
+      for (let i = array.length - 1; i > 0; i--) {
+        // válassz véletlenszámot 0…i között
+        const j = Math.floor(Math.random() * (i + 1));
+        // csere
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function startTimer() {
+      timeLeft = 60;
+      timerEl.textContent = `Hátralévő idő: ${timeLeft} mp`;
+      timer = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `Hátralévő idő: ${timeLeft} mp`;
+        if (timeLeft === 0) {
+          clearInterval(timer);
+          handleNext();
+        }
+      }, 1000);
+    }
+
+    function showQuestion() {
+      clearInterval(timer);
+      startTimer();
+      selectedAnswer = "";
+      
+      const q = questions[currentQuestion];
+      questionEl.innerHTML = q.question;
+      answersEl.innerHTML = "";
+
+      let choicesToShow = q.choices;
+
+      // Igaz–Hamis kérdés felismerése
+      const isTrueFalse =
+        q.choices.length === 2 &&
+        q.choices.includes("Igaz") &&
+        q.choices.includes("Hamis");
+      
+      const isAsszociation = q.question.includes("Asszociáció")
+      const isMultipleChoices = q.question.includes("Többszörös választás")
+      const isRelationAnalysis = q.question.includes("Reláció analízis")
+      
+
+      // Csak akkor keverjük, ha NEM Igaz–Hamis
+      if (!isTrueFalse && !isAsszociation && !isMultipleChoices && !isRelationAnalysis) {
+        choicesToShow = [...q.choices].sort(() => Math.random() - 0.5);
+      }
+
+      choicesToShow.forEach(choice => {
+        const button = document.createElement("button");
+        button.textContent = choice;
+        button.onclick = () => handleAnswer(button, choice);
+        answersEl.appendChild(button);
+      });
+    }
+
+    function handleAnswer(button, selected) {
+      clearInterval(timer);
+      selectedAnswer = selected;
+      
+      if (selectedAnswer !== "") {
+        const correctAnswer = questions[currentQuestion].answer;
+        const currentQuestionIndex = questions[currentQuestion].index; // az allQuestions indexét megőrizzük
+        
+        if (selectedAnswer === correctAnswer) {
+          score++;
+          
+          // Itt azonnal mentjük, ha helyesen válaszolt
+          if (!usedQuestionIndexes_pszicho.includes(currentQuestionIndex)) {
+            usedQuestionIndexes_pszicho.push(currentQuestionIndex);
+            localStorage.setItem('usedQuestions_kortan_kivalasztas_vizsga', JSON.stringify(usedQuestionIndexes_pszicho));
+          }
+        }
+        
+        userAnswers.push(selectedAnswer);
+      } else {
+        userAnswers.push(null);
+      }
+      
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+
+    function handleNext() {
+      userAnswers.push(null);
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      quiz.style.display = "none";
+      let percent = Math.round((score / questions.length) * 100);
+      let message = "";
+      if (percent >= 90) {
+        message = "Kiváló teljesítmény! 🎉";
+      } else if (percent >= 70) {
+        message = "Jó munka, csak így tovább! 👍";
+      } else {
+        message = "Több gyakorlás szükséges. 📚";
+      }
+      let reviewHtml = "<div class='review'>";
+      questions.forEach((q, index) => {
+        const correct = q.answer;
+        const user = userAnswers[index] || "Nincs válasz";
+        const resultClass = (user === correct) ? "correct" : "incorrect";
+        reviewHtml += `<div><strong>${index + 1}. ${q.question}</strong><br>` +
+                      `Saját válasz: <span class="${resultClass}">${user}</span><br>` +
+                      `Helyes válasz: <strong>${correct}</strong></div>`;
+      });
+      reviewHtml += "</div>";
+      resultEl.innerHTML = `Teszt vége!<br>Pontszám: ${score} / ${questions.length}<br>Teljesítmény: ${percent}%<br>${message}<br>${reviewHtml}`;
+      restartBtn.style.display = "inline-block";
+    }
+
+    restartBtn.onclick = () => {
+      const num = prompt("Hány kérdéssel szeretnél tesztelni?", "20");
+      const numQuestions = parseInt(num) || 20;
+      startQuiz(numQuestions);
+    };
+
+    const num = prompt("Hány kérdéssel szeretnél tesztelni?", "20");
+    const numQuestions = parseInt(num) || 20;
+    startQuiz(numQuestions);
+
+  </script>
+
+</body>
+</html>

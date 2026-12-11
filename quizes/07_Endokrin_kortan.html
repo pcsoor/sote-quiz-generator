@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>Kortan endokrin 2025 Vizsga Kvíz</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 700px; margin: auto; background: #f2f2f2; }
+    h1 { text-align: center; color: #333; }
+    .question { margin-bottom: 20px; font-size: 22px; font-weight: bold; color: #444; }
+    .answers { display: flex; flex-direction: column; align-items: stretch; margin-bottom: 20px; }
+    .answers button { margin: 8px 0; padding: 12px; font-size: 18px; cursor: pointer; background: #fff; border: 2px solid #ccc; border-radius: 8px; transition: all 0.3s ease; }
+    .answers button:hover { background: #e0f7fa; border-color: #00acc1; }
+    .answers button.selected { background: #00acc1; color: white; border-color: #007c91; }
+    #timer { font-size: 20px; margin-bottom: 15px; color: #d32f2f; text-align: center; }
+    #result { font-size: 24px; margin-top: 30px; text-align: center; color: #333; }
+    .review { text-align: left; margin-top: 20px; }
+    .review div { margin-bottom: 15px; }
+    .correct { color: green; }
+    .incorrect { color: red; }
+    #restartBtn { margin-top: 20px; padding: 10px 20px; font-size: 18px; background: #2196f3; color: white; border: none; border-radius: 8px; cursor: pointer; }
+    #restartBtn:hover { background: #1976d2; }
+  </style>
+</head>
+<body>
+  <h1>Kortan endokrin 2025 Vizsga Kvíz</h1>
+  <div id="timer"></div>
+  <div id="quiz">
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+  </div>
+  <div id="result"></div>
+  <button id="restartBtn" style="display:none;">Teszt újra</button>
+
+  <script>
+    let usedQuestionIndexes_pszicho = JSON.parse(localStorage.getItem('usedQuestions_kortan_endokrin_vizsga')) || [];
+    const allQuestions = [
+      {"question":"<b>Egyszerű választás</b><br> Felnőttkori GH túltermelés következménye","choices":["Acromegalia","Gigantizmus","Hypothyreosis","Addison-kór","Hypoparathyreosis"],"answer":"Acromegalia"},
+      {"question":"<b>Egyszerű választás</b><br> Gyermekkori GH túltermelés okozza","choices":["Acromegaliát","Gigantizmust","Cushing-kórt","Myxedemát","Hypogonadismust"],"answer":"Gigantizmust"},
+      {"question":"<b>Egyszerű választás</b><br> Laron-típusú törpeségben a GH szint","choices":["Alacsony GH-termelésű","Normális IGF-1 túltermeléssel","Magas, receptorhiba miatt hatástalan","Csökkent receptorérzékenység mellett","Inzulinrezisztenciával párosul"],"answer":"Magas, receptorhiba miatt hatástalan"},
+      {"question":"<b>Egyszerű választás</b><br> ADH krónikus hiánya vezethet","choices":["Hyperthyreosishoz","Cushing-szindrómához","Tetaniához","Diabetes insipidushoz","Hyperaldosteronizmushoz"],"answer":"Diabetes insipidushoz"},
+      {"question":"<b>Egyszerű választás</b><br> Phaeochromocytoma jellemző tünete","choices":["Tartós hypotensio","Mellékvese-kéreg pusztulása","Tetania","Hypothyreosis","Rohamokban jelentkező hipertónia"],"answer":"Rohamokban jelentkező hipertónia"},
+      {"question":"<b>Egyszerű választás</b><br> Addison-kór egyik vezető tünete","choices":["Hiperkalémia és alacsony vérnyomás","Hypernatremia","Fokozott étvágy és fogyás","Exophthalmus","Holdvilágarc"],"answer":"Hiperkalémia és alacsony vérnyomás"},
+      {"question":"<b>Egyszerű választás</b><br> Conn-szindróma lényege","choices":["ACTH túltermelés","Primer hyperaldosteronismus","Kortizolhiány","ADH érzéketlenség","Hypothyreosis"],"answer":"Primer hyperaldosteronismus"},
+      {"question":"<b>Egyszerű választás</b><br> Cushing-szindrómára jellemző","choices":["Tetania","Myxedema","Holdvilágarc, redisztribúció, hyperglykaemia","Hypotonia","Bradycardia"],"answer":"Holdvilágarc, redisztribúció, hyperglykaemia"},
+      {"question":"<b>Egyszerű választás</b><br> Hypothyreosis tünete","choices":["Fokozott étvágy és fogyás","Hőintolerancia melegben","Hyperreflexia","Tachycardia","Lassult anyagcsere, hízékonyság"],"answer":"Lassult anyagcsere, hízékonyság"},
+      {"question":"<b>Egyszerű választás</b><br> Hyperthyreosis tünete","choices":["Idegesség, izzadás, fogyás","Hypotermia","Bradycardia","Myxedema","Koleszterinszint nő"],"answer":"Idegesség, izzadás, fogyás"},
+      {"question":"<b>Egyszerű választás</b><br> Basedow-Graves kórra jellemző","choices":["TSH hiány","TSH receptor ellenes stimuláló antitest","IGF-1 receptor blokád","Aldoszteronhiány","Hypocalcaemia"],"answer":"TSH receptor ellenes stimuláló antitest"},
+      {"question":"<b>Egyszerű választás</b><br> Cushing szindrómában várható","choices":["Hypoglykaemia","Tetania","Hyperglykaemia","Myxedema","Ketoacidosis"],"answer":"Hyperglykaemia"},
+      {"question":"<b>Egyszerű választás</b><br> Hyperaldosteronismus következménye","choices":["Hyperkalaemia","Exophthalmus","Hypoglykaemia","Hypokalaemia","Bradycardia"],"answer":"Hypokalaemia"},
+      {"question":"<b>Egyszerű választás</b><br> Addison-krízist gyakran kiváltja","choices":["Excesszív jódbevitel","Pajzsmirigy nodus","Magas kalciumbevitel","Metformin túladagolás","Szteroid hirtelen megvonása"],"answer":"Szteroid hirtelen megvonása"},
+      {"question":"<b>Egyszerű választás</b><br> Diabetes insipidus lényege","choices":["ADH hiány/rezisztencia → polyuria","Inzulinhiány","IGF-1 túltermelés","Aldoszteron túlsúly","TSH túltermelés"],"answer":"ADH hiány/rezisztencia → polyuria"},
+      {"question":"<b>Egyszerű választás</b><br> Nanizmus (hipofízer törpeség) jellemzője","choices":["Exophthalmus","Myoedema","Értelmi képesség megtartott","Tetania","Hyperreflexia"],"answer":"Értelmi képesség megtartott"},
+      {"question":"<b>Egyszerű választás</b><br> DM-ben polyuria oka","choices":["Vese ADH rezisztencia","Hypocalcaemia","Ketoacidózis direkt hatása","Cushing-kór","Ozmotikus diurézis glükóz miatt"],"answer":"Ozmotikus diurézis glükóz miatt"},
+      {"question":"<b>Egyszerű választás</b><br> Ketoacidózis jellegzetes jele DM-ben","choices":["Kussmaul-légzés","Exophthalmus","Hypotonia Basedowban","Tetania","Myxedema"],"answer":"Kussmaul-légzés"},
+      {"question":"<b>Egyszerű választás</b><br> IDDM leggyakrabban","choices":["Időskorban","Gyermek/serdülő korban jelentkezik","Csak terhességben","Cushing miatt","Jódhiány miatt"],"answer":"Gyermek/serdülő korban jelentkezik"},
+      {"question":"<b>Egyszerű választás</b><br> NIDDM jellemzője","choices":["Totális béta-sejt pusztulás","Gyors ketoacidózis","Inzulinrezisztencia","Sovány testalkat","Autoimmun destrukció"],"answer":"Inzulinrezisztencia"},
+      {"question":"<b>Egyszerű választás</b><br> Diabetes mikroangiopathia érintheti","choices":["Mellékvesét","Nyelvet","Izmok fájdalmát","Hypothalamust","Retinát és vesét"],"answer":"Retinát és vesét"},
+      {"question":"<b>Egyszerű választás</b><br> Neuropathia következménye","choices":["Fájdalom/érzéskiesés végtagokon","Exophthalmus","Cushing jele","Tetania","Pajzsmirigy stromája nő"],"answer":"Fájdalom/érzéskiesés végtagokon"},
+      {"question":"<b>Egyszerű választás</b><br> Hypoparathyreosis következmény","choices":["Hyperglykaemia","Ketoacidosis","Tetania","Holdvilágarc","Exophthalmus"],"answer":"Tetania"},
+      {"question":"<b>Egyszerű választás</b><br> Hyperparathyreosis hatása","choices":["Tetania","Myxedema","Hypoglykaemia","Csontreszorpció ↑","Bradycardia"],"answer":"Csontreszorpció ↑"},
+      {"question":"<b>Egyszerű választás</b><br> D-vitamin hiány okozza","choices":["Acromegalia","Exophthalmus","Hypoglykaemia","Basedow","Rachitis/osteomalacia"],"answer":"Rachitis/osteomalacia"},
+      {"question":"<b>Egyszerű választás</b><br> Osteoporosis definíció","choices":["Normál összetétel, csökkent mennyiség","Csökkent Ca2+ lebomlás","Merev csont","Túl sok osteoblast","Nincs kollagén"],"answer":"Normál összetétel, csökkent mennyiség"},
+      {"question":"<b>Egyszerű választás</b><br> Osteoporosis rizikó faktor","choices":["ADH hiány","Posztmenopauza","Exophthalmus","Tetania","Acromegalia"],"answer":"Posztmenopauza"},
+      {"question":"<b>Egyszerű választás</b><br> Szekunder osteoporosis oka lehet","choices":["Túlzott GH termelés","ADH rezisztencia","Szteroid kezelés","Kortizol hiány","IGF1 túltermelés"],"answer":"Szteroid kezelés"},
+      {"question":"<b>Egyszerű választás</b><br> Klinefelter szindróma","choices":["45XO","21-hidroxiláz hiány","Androgénrezisztencia","47XXY","TSH túlműködés"],"answer":"47XXY"},
+      {"question":"<b>Egyszerű választás</b><br> Turner szindróma","choices":["47XXY","GH túltermelés","Androgén túltermelés","IGF1 hiány","45X0"],"answer":"45X0"},
+      {"question":"<b>Egyszerű választás</b><br> Tesztikuláris feminizáció oka lehet:","choices":["Androgénreceptor hiba","TSH túlműködés","ADH hiány","GH hiány","IGF1 túlsúly"],"answer":"Androgénreceptor hiba"},
+      {"question":"<b>Egyszerű választás</b><br> Hypogonadismus következménye","choices":["Tetania","Hyperthyreosis","Másodlagos nemi jellegek gyengék","Cushing-szindróma","Exophthalmus"],"answer":"Másodlagos nemi jellegek gyengék"},
+
+      {"question":"<b>Hibakeresés</b><br> Acromegaliában jellemző:","choices":["kéz-láb megnagyobbodás","állkapocs növekedés","belső szerv hypertrophia","magas GH szint","hipoglikémia"],"answer":"hipoglikémia"},
+      {"question":"<b>Hibakeresés</b><br> Gigantizmus oka lehet gyermekkorban:","choices":["GH hiány","epifízis záródás előtti hormonhatás","GHRH termelés fokozódás","hypophysis adenoma","GH túltermelés"],"answer":"GH hiány"},
+      {"question":"<b>Hibakeresés</b><br> Diabetes insipidusra igaz:","choices":["ADH hiány/rezisztencia","polyuria","polydipsia","híg vizelet","hipertónia jellemző"],"answer":"hipertónia jellemző"},
+      {"question":"<b>Hibakeresés</b><br> Addison-kórra igaz:","choices":["alacsony vérnyomás","hiperpigmentáció","aldoszteronhiány","kortizolhiány","hypernatremia"],"answer":"hypernatremia"},
+      {"question":"<b>Hibakeresés</b><br> Cushing-szindrómában megfigyelhető:","choices":["hipoglikémia","holdvilágarc","inzulinrezisztencia","osteoporosis","vékony bőr,stria"],"answer":"hipoglikémia"},
+      {"question":"<b>Hibakeresés</b><br> Conn-szindróma következménye:","choices":["alkalózis","hyperkalaemia","hypertonia","izomgyengeség","primer aldosteron túltermelés"],"answer":"hyperkalaemia"},
+      {"question":"<b>Hibakeresés</b><br> Adrenogenitális szindróma esetén jellemző:","choices":["21-hidroxiláz hiány","ACTH nő","androgén túltermelés","TSH túlműködés","virilizáció"],"answer":"TSH túlműködés"},
+      {"question":"<b>Hibakeresés</b><br> Hypothyreosis tünete:","choices":["bradycardia","fogyás","hidegintolerancia","kevertödéma","magas LDL"],"answer":"fogyás"},
+      {"question":"<b>Hibakeresés</b><br> Hyperthyreosis tünete:","choices":["tachycardia","testsúlycsökkenés","ingerlékenység","exophthalmus","hypotermia"],"answer":"hypotermia"},
+      {"question":"<b>Hibakeresés</b><br> Basedow–Graves betegségnél igaz:","choices":["LATS stimulál","strúma lehet","exophthalmus gyakori","autoimmun eredet","TSH magas"],"answer":"TSH magas"},
+      {"question":"<b>Hibakeresés</b><br> Diabetes mellitusra igaz:","choices":["hyperglykaemia","polyuria","polydipsia","ketoacidosis lehet","tartós hipoglikémia"],"answer":"tartós hipoglikémia"},
+      {"question":"<b>Hibakeresés</b><br> IDDM-re jellemző:","choices":["autoimmun B-sejt pusztulás","gyermek/ifjúkor","idős korban jellemző","inzulinfüggő","ketoacidózis gyakoribb"],"answer":"idős korban jellemző"},
+      {"question":"<b>Hibakeresés</b><br> NIDDM-re igaz:","choices":["általában sovány testalkat","diéta/antidiabetikum elegendő lehet","idősebb korban","inzulinrezisztencia","lassabb kezdet"],"answer":"általában sovány testalkat"},
+      {"question":"<b>Hibakeresés</b><br> Mikroangiopathia DM-ben:","choices":["bazálmembrán megvastagszik","csak nagyerek érintettek","nephropathia","retinopathia","vakság veszély"],"answer":"csak nagyerek érintettek"},
+      {"question":"<b>Hibakeresés</b><br> Hypoparathyreosisra igaz:","choices":["alkalózis pseudotetaniát okozhat","hypercalcaemia","ionizált Ca2+ csökken","izomgörcsök","tetania"],"answer":"hypercalcaemia"},
+      {"question":"<b>Hibakeresés</b><br> Hyperparathyreosisra igaz:","choices":["Ca2+ nőhet","csontciszták","csontreszorpció nő","tetania gyakori","vesekő lehet"],"answer":"tetania gyakori"},
+      {"question":"<b>Hibakeresés</b><br> D-vitamin hiány következménye:","choices":["hiperkalcémia","mineralizáció zavara","osteomalacia","puhuló csont","rachitis"],"answer":"hiperkalcémia"},
+      {"question":"<b>Hibakeresés</b><br> Klinefelter szindrómára igaz:","choices":["45XO","47,XXY","alacsony androgén","eunuchoid testalkat","spermatogenezis zavart"],"answer":"45XO"},
+      {"question":"<b>Hibakeresés</b><br> Turner-szindrómára igaz:","choices":["45XO","47XXY","alacsony termet","csíkgonád","primer amenorrhoea"],"answer":"47XXY"},
+      {"question":"<b>Hibakeresés</b><br> Tesztikuláris feminizációra igaz:","choices":["androgénreceptor hiba","here lehet hasban","külső fenotípus nőies","nincs here","XY genotípus"],"answer":"nincs here"},
+      {"question":"<b>Hibakeresés</b><br> Hypogonadismusban igaz:","choices":["hereműködés csökkent","libidó csökken","másodlagos nemijellegek csökkennek","mindig pubertás után indul","pubertás előtt eunuchoid testalkat"],"answer":"mindig pubertás után indul"},
+      {"question":"<b>Hibakeresés</b><br> PCOS-ra igaz:","choices":["ovuláció zavar","inzulinrezisztencia lehet","hyperandrogenismus","cisztás ovarium","TSH túlműködés okozza"],"answer":"TSH túlműködés okozza"},
+      {"question":"<b>Hibakeresés</b><br> Hypothyreosis oka lehet:","choices":["Hashimoto tyreoiditis","hypophysis eredetű szekunder megjelenés","iatrogén ok","jódhiány","TSH receptor stimuláló antitest"],"answer":"TSH receptor stimuláló antitest"},
+      {"question":"<b>Hibakeresés</b><br> Hyperthyreosis oka lehet:","choices":["Basedow","mellékpajzsmirigy adenoma","negatív feedback kiesés","toxikus göb","TSH adenoma"],"answer":"mellékpajzsmirigy adenoma"},
+      {"question":"<b>Hibakeresés</b><br> Addison kór oka lehet:","choices":["autoimmun","tbc","szepszis bevérzés","szteroid megvonás","aldoszteron adenoma"],"answer":"aldoszteron adenoma"},
+      {"question":"<b>Hibakeresés</b><br> Cushing szindróma oka:","choices":["ACTH túlműködés","CRH túltermelés","kortizol hiány","mellékvese daganat","szteroid túladagolás"],"answer":"kortizol hiány"},
+      {"question":"<b>Hibakeresés</b><br> Conn szindrómakiváltó oka lehet:","choices":["aldoszteron adenoma","renovascularis szekunder forma","renin nőhet szekunderben","hypertonia","kortizol adenoma"],"answer":"kortizol adenoma"},
+      {"question":"<b>Hibakeresés</b><br> DM szövődmény lehet:","choices":["atherosclerosis","nephropathia","neuropathia","ödéma mindig jelen van","retinopathia"],"answer":"ödéma mindig jelen van"},
+      {"question":"<b>Hibakeresés</b><br> Acromegalia oka:","choices":["GH túltermelés","hipofízis adenoma","hipotalamusz tumor jellemzőbb","IGF-1 magas","szívmegnagyobbodás lehet"],"answer":"hipotalamusz tumor jellemzőbb"},
+      {"question":"<b>Hibakeresés</b><br> Addison-kór tünet lehet:","choices":["bronzkór","gyengeség","hidegintolerancia","hyponatraemia","testsúlycsökkenés"],"answer":"hidegintolerancia"},
+      {"question":"<b>Hibakeresés</b><br> Hyperaldosteronismusra igaz:","choices":["acidózis","alkalózis","hypertonia","hypokalaemia","Na+ retenció"],"answer":"acidózis"},
+      {"question":"<b>Hibakeresés</b><br> Hyperthyreosis szemtünet esetén tünet:","choices":["exophthalmus","fényérzékenység","myxedema szem körül","periorbitalis ödéma","szemizom fibrosis"],"answer":"fényérzékenység"},
+
+      {"question":"<b>Társítás: GH zavarok</b><br> Epifízis záródása után alakul ki","choices":["Acromegalia","Gigantizmus","mindkettő","egyik sem"],"answer":"Acromegalia"},
+      {"question":"<b>Társítás: GH zavarok</b><br> GH túltermelés következménye","choices":["Acromegalia","Gigantizmus","mindkettő","egyik sem"],"answer":"mindkettő"},
+      {"question":"<b>Társítás: GH zavarok</b><br> Gyermekkorban jelentkezik","choices":["Acromegalia","Gigantizmus","mindkettő","egyik sem"],"answer":"Gigantizmus"},
+      {"question":"<b>Társítás: GH zavarok</b><br> Testmagasság extrém fokozódik","choices":["Acromegalia","Gigantizmus","mindkettő","egyik sem"],"answer":"Gigantizmus"},
+      {"question":"<b>Társítás: GH zavarok</b><br> Lágyrész- és szervnövekedés is jellemzi","choices":["Acromegalia","Gigantizmus","mindkettő","egyik sem"],"answer":"mindkettő"},
+      {"question":"<b>Társítás: Diabetes típusok</b><br> Polyuria","choices":["Diabetes insipidus","Diabetes mellitus","mindkettő","egyik sem"],"answer":"mindkettő"},
+      {"question":"<b>Társítás: Diabetes típusok</b><br> Inzulinhiány áll a háttérben","choices":["Diabetes insipidus","Diabetes mellitus","mindkettő","egyik sem"],"answer":"Diabetes mellitus"},
+      {"question":"<b>Társítás: Diabetes típusok</b><br> ADH-hiány vagy rezisztencia","choices":["Diabetes insipidus","Diabetes mellitus","mindkettő","egyik sem"],"answer":"Diabetes insipidus"},
+      {"question":"<b>Társítás: Diabetes típusok</b><br> Híg vizelet","choices":["Diabetes insipidus","Diabetes mellitus","mindkettő","egyik sem"],"answer":"Diabetes insipidus"},
+      {"question":"<b>Társítás: Diabetes típusok</b><br> Hyperglykaemia","choices":["Diabetes insipidus","Diabetes mellitus","mindkettő","egyik sem"],"answer":"Diabetes mellitus"},
+      {"question":"<b>Társítás: Mellékvese zavarok</b><br> Kortizolhiány","choices":["Addison-kór","Cushing-szindróma","mindkettő","egyik sem"],"answer":"Addison-kór"},
+      {"question":"<b>Társítás: Mellékvese zavarok</b><br> Holdvilágarc","choices":["Addison-kór","Cushing-szindróma","mindkettő","egyik sem"],"answer":"Cushing-szindróma"},
+      {"question":"<b>Társítás: Mellékvese zavarok</b><br> Hyperpigmentáció","choices":["Addison-kór","Cushing-szindróma","mindkettő","egyik sem"],"answer":"Addison-kór"},
+      {"question":"<b>Társítás: Mellékvese zavarok</b><br> Hypotonia","choices":["Addison-kór","Cushing-szindróma","mindkettő","egyik sem"],"answer":"Addison-kór"},
+      {"question":"<b>Társítás: Mellékvese zavarok</b><br> Hyperglykaemia","choices":["Addison-kór","Cushing-szindróma","mindkettő","egyik sem"],"answer":"Cushing-szindróma"},
+      {"question":"<b>Társítás: Aldoszteron zavarok</b><br> Primer aldoszteron túltermelés","choices":["Conn-szindróma","Addison-kór","mindkettő","egyik sem"],"answer":"Conn-szindróma"},
+      {"question":"<b>Társítás: Aldoszteron zavarok</b><br> Hiperkalémia","choices":["Conn-szindróma","Addison-kór","mindkettő","egyik sem"],"answer":"Addison-kór"},
+      {"question":"<b>Társítás: Aldoszteron zavarok</b><br> Hypertonia","choices":["Conn-szindróma","Addison-kór","mindkettő","egyik sem"],"answer":"Conn-szindróma"},
+      {"question":"<b>Társítás: Aldoszteron zavarok</b><br> Kortizolhiány","choices":["Conn-szindróma","Addison-kór","mindkettő","egyik sem"],"answer":"Addison-kór"},
+      {"question":"<b>Társítás: Aldoszteron zavarok</b><br> Metabolikus alkalózis","choices":["Conn-szindróma","Addison-kór","mindkettő","egyik sem"],"answer":"Conn-szindróma"},
+      {"question":"<b>Társítás: Pajzsmirigy zavarok</b><br> Hidegintolerancia","choices":["Hypothyreosis","Hyperthyreosis","mindkettő","egyik sem"],"answer":"Hypothyreosis"},
+      {"question":"<b>Társítás: Pajzsmirigy zavarok</b><br> Tachycardia","choices":["Hypothyreosis","Hyperthyreosis","mindkettő","egyik sem"],"answer":"Hyperthyreosis"},
+      {"question":"<b>Társítás: Pajzsmirigy zavarok</b><br> Fogyás","choices":["Hypothyreosis","Hyperthyreosis","mindkettő","egyik sem"],"answer":"Hyperthyreosis"},
+      {"question":"<b>Társítás: Pajzsmirigy zavarok</b><br> Bradycardia","choices":["Hypothyreosis","Hyperthyreosis","mindkettő","egyik sem"],"answer":"Hypothyreosis"},
+      {"question":"<b>Társítás: Pajzsmirigy zavarok</b><br> Strúma előfordulhat","choices":["Hypothyreosis","Hyperthyreosis","mindkettő","egyik sem"],"answer":"mindkettő"},
+      {"question":"<b>Társítás: Diabetes mellitus típusok</b><br> Autoimmun destrukció","choices":["IDDM","NIDDM","mindkettő","egyik sem"],"answer":"IDDM"},
+      {"question":"<b>Társítás: Diabetes mellitus típusok</b><br> Felnőttkorban jellemzőbb","choices":["IDDM","NIDDM","mindkettő","egyik sem"],"answer":"NIDDM"},
+      {"question":"<b>Társítás: Diabetes mellitus típusok</b><br> Inzulinrezisztencia","choices":["IDDM","NIDDM","mindkettő","egyik sem"],"answer":"NIDDM"},
+      {"question":"<b>Társítás: Diabetes mellitus típusok</b><br> Ketoacidózis gyakoribb","choices":["IDDM","NIDDM","mindkettő","egyik sem"],"answer":"IDDM"},
+      {"question":"<b>Társítás: Diabetes mellitus típusok</b><br> Kezelés kezdetben diétával/orális szerekkel is","choices":["IDDM","NIDDM","mindkettő","egyik sem"],"answer":"NIDDM"},
+      {"question":"<b>Társítás: Pajzsmirigy melletti mirigy zavarok</b><br> Tetania","choices":["Hypoparathyreosis","Hyperparathyreosis","mindkettő","egyik sem"],"answer":"Hypoparathyreosis"},
+      {"question":"<b>Társítás: Pajzsmirigy melletti mirigy zavarok</b><br> Hypercalcaemia","choices":["Hypoparathyreosis","Hyperparathyreosis","mindkettő","egyik sem"],"answer":"Hyperparathyreosis"},
+      {"question":"<b>Társítás: Pajzsmirigy melletti mirigy zavarok</b><br> Csontreszorpció fokozott","choices":["Hypoparathyreosis","Hyperparathyreosis","mindkettő","egyik sem"],"answer":"Hyperparathyreosis"},
+      {"question":"<b>Társítás: Pajzsmirigy melletti mirigy zavarok</b><br> Ionizált Ca2+ csökkent","choices":["Hypoparathyreosis","Hyperparathyreosis","mindkettő","egyik sem"],"answer":"Hypoparathyreosis"},
+      {"question":"<b>Társítás: Pajzsmirigy melletti mirigy zavarok</b><br> Vesekő rizikó magasabb","choices":["Hypoparathyreosis","Hyperparathyreosis","mindkettő","egyik sem"],"answer":"Hyperparathyreosis"},
+      {"question":"<b>Társítás: Csontbetegségek</b><br> Mineralizáció zavara","choices":["Rachitis","Osteoporosis","mindkettő","egyik sem"],"answer":"Rachitis"},
+      {"question":"<b>Társítás: Csontbetegségek</b><br> Gyermekkori deformitások","choices":["Rachitis","Osteoporosis","mindkettő","egyik sem"],"answer":"Rachitis"},
+      {"question":"<b>Társítás: Csontbetegségek</b><br> Normál összetétel, mennyiség csökkent","choices":["Rachitis","Osteoporosis","mindkettő","egyik sem"],"answer":"Osteoporosis"},
+      {"question":"<b>Társítás: Csontbetegségek</b><br> Törési rizikó nagyobb","choices":["Rachitis","Osteoporosis","mindkettő","egyik sem"],"answer":"mindkettő"},
+      {"question":"<b>Társítás: Csontbetegségek</b><br> D-vitamin hiány jellemző","choices":["Rachitis","Osteoporosis","mindkettő","egyik sem"],"answer":"Rachitis"},
+      {"question":"<b>Társítás: Kromoszóma rendellenességek</b><br> 47,XXY","choices":["Klinefelter-szindróma","Turner-szindróma","mindkettő","egyik sem"],"answer":"Klinefelter-szindróma"},
+      {"question":"<b>Társítás: Kromoszóma rendellenességek</b><br> 45,X0","choices":["Klinefelter-szindróma","Turner-szindróma","mindkettő","egyik sem"],"answer":"Turner-szindróma"},
+      {"question":"<b>Társítás: Kromoszóma rendellenességek</b><br> Eunuchoid testalkat","choices":["Klinefelter-szindróma","Turner-szindróma","mindkettő","egyik sem"],"answer":"Klinefelter-szindróma"},
+      {"question":"<b>Társítás: Kromoszóma rendellenességek</b><br> Primer amenorrhoea","choices":["Klinefelter-szindróma","Turner-szindróma","mindkettő","egyik sem"],"answer":"Turner-szindróma"},
+      {"question":"<b>Társítás: Kromoszóma rendellenességek</b><br> Csíkgonád","choices":["Klinefelter-szindróma","Turner-szindróma","mindkettő","egyik sem"],"answer":"Turner-szindróma"},
+      {"question":"<b>Társítás: Mellékvese daganatok</b><br> Katekolamin túltermelés","choices":["Phaeochromocytoma","Cushing-szindróma","mindkettő","egyik sem"],"answer":"Phaeochromocytoma"},
+      {"question":"<b>Társítás: Mellékvese daganatok</b><br> Hyperglykaemia lehet","choices":["Phaeochromocytoma","Cushing-szindróma","mindkettő","egyik sem"],"answer":"mindkettő"},
+      {"question":"<b>Társítás: Mellékvese daganatok</b><br> Paroxizmális hipertónia","choices":["Phaeochromocytoma","Cushing-szindróma","mindkettő","egyik sem"],"answer":"Phaeochromocytoma"},
+      {"question":"<b>Társítás: Mellékvese daganatok</b><br> Holdvilágarc","choices":["Phaeochromocytoma","Cushing-szindróma","mindkettő","egyik sem"],"answer":"Cushing-szindróma"},
+      {"question":"<b>Társítás: Mellékvese daganatok</b><br> Aldoszteron túltermelés","choices":["Phaeochromocytoma","Cushing-szindróma","mindkettő","egyik sem"],"answer":"egyik sem"},
+
+      {"question":"<b>Többszörös választás</b><br> Acromegaliára jellemző<br>1. IGF-1↑<br>2. Epifízis záródás után<br>3. Lágyrész-növekedés<br>4. Óriásnövés","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"A – az 1., 2., 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Diabetes insipidus<br>1. ADH-hiány<br>2. Polyuria<br>3. Híg vizelet<br>4. Polydipsia","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"E – mind a négy válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Addison-kórban<br>1. Kortizolhiány<br>2. Hyperpigmentáció<br>3. Hyperkalaemia<br>4. Hypertonia","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"A – az 1., 2., 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Hyperthyreosis jele<br>1. Tachycardia<br>2. Fogyás<br>3. Hidegintolerancia<br>4. Exophthalmus","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Conn-szindróma<br>1. Aldoszteron↑<br>2. Hypertonia<br>3. Hypokalaemia<br>4. Acidózis","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Cushing szindrómára jellemző<br>1. Hyperglykaemia<br>2. Centrális elhízás<br>3. Holdvilágarc<br>4. Izomvesztés","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"E – mind a négy válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Az IDDM<br>1. Autoimmun<br>2. Gyermekkor<br>3. Ketoacidózisra hajlamos<br>4. Inzulinrezisztencia","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> A NIDDM<br>1. Elhízás<br>2. Inzulinrezisztencia<br>3. Lassú kezdet<br>4. Ketoacidózis jellemző","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Hyperparathyreosis<br>1. Ca↑<br>2. Csontreszorpció↑<br>3. Vesekő<br>4. Tetania","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Hypothyreosis<br>1. Hidegintolerancia<br>2. Bradycardia<br>3. Súlygyarapodás<br>4. Izgatottság","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Phaeochromocytoma<br>1. Katekolamin↑<br>2. Paroxysmusos hypertonia<br>3. Fejfájás, izzadás<br>4. Hypoglykaemia","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"A – az 1., 2., 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Graves-kór<br>1. TSH-R antitest<br>2. Exophthalmus<br>3. Strúma<br>4. Bradycardia","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Rachitis<br>1. D-vitamin hiány<br>2. Deformitás<br>3. Mineralizáció-zavar<br>4. Hypercalcaemia","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Osteoporosis<br>1. Törékenység<br>2. Csonttömeg↓<br>3. Posztmenopauza<br>4. Mineralizáció romlik","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Hypoparathyreosis<br>1. Tetania<br>2. Ca↓<br>3. PTH↑<br>4. Chvostek-Trousseau","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Metabolikus szindróma<br>1. Obesitas<br>2. IR<br>3. Hypertonia<br>4. Hyperlipidaemia","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"E – mind a négy válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Hyperaldosteronizmus<br>1. HyperNa<br>2. HypoK<br>3. Alkalózis<br>4. Hypotónia","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Addison-krízis<br>1. Hányás<br>2. Hypotónia<br>3. Láz<br>4. Hyperkalaemia","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"E – mind a négy válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Hashimoto<br>1. Autoimmun<br>2. Anti-TPO<br>3. Hyperthyreosis tartós<br>4. Hypothyreosis később","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"C – a 2. és a 4. válasz helyes"},
+      {"question":"<b>Többszörös választás</b><br> Thyreotoxikus vihar<br>1. Láz<br>2. Tachycardia<br>3. Tudatzavar<br>4. Hypotermia","choices":["A – az 1., 2., 3. válasz helyes","B – az 1. és a 3. válasz helyes","C – a 2. és a 4. válasz helyes","D – csak a 4. válasz helyes","E – mind a négy válasz helyes"],"answer":"B – az 1. és a 3. válasz helyes"},
+
+      {"question":"<b>Igaz-Hamis</b><br> Hypothyreosisban hidegintolerancia jellemző.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Hyperthyreosisban tachycardia gyakori.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Addison-kórban kortizolszint magas.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Cushing-szindrómában hyperglykaemia jellemző.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Conn-szindróma aldoszteronhiánnyal jár.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Phaeochromocytoma katekolamin túltermelést okoz.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Acromegalia gyermekkori GH túltermelés következménye.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Gigantizmus epiphysis záródás után alakul ki.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Diabetes insipidus híg vizelettel jár.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> DM2 leggyakrabban inzulinrezisztencia talaján alakul ki.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> DM1 autoimmun eredetű lehet.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Hyperparathyreosis tetaniát okoz.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Hypoparathyreosis hypocalcaemiát okoz.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Hyperthyreosisban gyakran testsúlygyarapodás figyelhető meg.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> TSH csökken Basedow-Graves kórban.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Myxödema hyperthyreosis tünete.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Hashimoto thyreoiditis gyakran hypothyreosishoz vezet.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> D-vitamin hiány rachitist okozhat.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Osteoporosisban csontminőség romlik, mennyisége változatlan marad.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Addison-krízis életveszélyes állapot lehet.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Hyperaldosteronizmus hypokalaemiához vezethet.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Hypothyreosis fokozott bélmotilitással jár.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Cushing-szindróma izomlebontással is járhat.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Rachitis gyermekkor betegsége.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Hypogonadizmus meddőséget okozhat.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Klinefelter-szindróma nőknél fordul elő.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Turner-szindrómában 45X karyotípus jellemző.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Pajzsmirigy túlműködés exophthalmust okozhat.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Hypothyreosis alacsony LDL-szinttel jár.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> DM-ben polyuria gyakori.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Hyperglykaemia DI jellemző tünete.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Metabolikus szindrómában abdominalis obesitas gyakori.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Acromegaliában GH-szint normál értékű.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> SIADH vízvisszatartást okoz.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Diabetes insipidusban ADH magas.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+      {"question":"<b>Igaz-Hamis</b><br> Addison-kórban ACTH stimulációja fokozódhat.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Conn-szindróma hypertonia egyik oka.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Hypoparathyreosis hyperphosphataemiával járhat.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Hyperthyreosis fokozott hőtermeléssel jár.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Hyperparathyreosis osteoporosis kialakulásához vezethet.","choices":["Igaz","Hamis"],"answer":"Igaz"},
+      {"question":"<b>Igaz-Hamis</b><br> Cushing-szindróma gyakran alacsony kortizolszintet jelent.","choices":["Igaz","Hamis"],"answer":"Hamis"},
+
+      {"question":"<b>Relációanalízis</b><br> Hyperthyreosisban tachycardia jelentkezik, mert a fokozott T3/T4 szint növeli a szív β-receptor érzékenységét.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Hypothyreosisban testsúlycsökkenés figyelhető meg, mert fokozódik az alapanyagcsere.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> Addison-kórban hiperpigmentáció jelentkezhet, mert magas az ACTH szint.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Diabetes insipidusban a vizelet koncentrált, mert ADH hiány miatt fokozott vízvisszaszívás történik.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> Cushing-szindróma centrális obesitást okoz, mert a kortizol lipolízist fokozza.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés"},
+      {"question":"<b>Relációanalízis</b><br> Conn-szindróma hypertoniával jár, mert az aldoszteron nátrium- és vízretenciót okoz.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Hashimoto-thyreoiditis kezdetben okozhat hyperthyreosist, mert a gyulladás során felszabadulhat tárolt hormon.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Hypoparathyreosis tetaniát okoz, mert alacsony az ionizált kalcium szint.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Hyperparathyreosis csontlágyulást okoz, mert fokozza az osteoclast aktivitást.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Hypothyreosis hidegintoleranciával jár, mert csökken az anyagcsere.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Phaeochromocytoma rohamokban jelentkező hipertóniát okoz, mert katekolamin-túltermelés zajlik.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Rachitis oka lehet D-vitamin hiány, mert csökken a Ca2+ felszívódás.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Osteoporosisban a csont ásványianyag-tartalma normális marad, mert csak a szerves állomány csökken.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> DM2 gyakran obesitással jár, mert inzulinrezisztencia alakul ki.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> DM1-ben nincs szükség inzulinra, mert a hasnyálmirigy túltermeli azt.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> Hypothyreosis gyors bélműködéssel jár, mert a T3/T4 serkenti a perisztaltikát.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> Hyperthyreosis exophthalmust mindig okoz, mert az autoantitestek a szemizmokat is stimulálják.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"C – az állítás önmagában igaz, az indoklás hamis"},
+      {"question":"<b>Relációanalízis</b><br> Cushing-szindrómában izomatrophia jellemző, mert a kortizol fehérjebontást fokoz.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Conn-szindróma hypokalaemiát okozhat, mert K+ ürítés nő az aldoszteron hatására.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Addison-kórban hyperglykaemia jellemző, mert alacsony a kortizol.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"C – az állítás önmagában igaz, az indoklás hamis"},
+      {"question":"<b>Relációanalízis</b><br> Klinefelter-szindróma férfiakat érint, mert XXY kariotípussal jár.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Turner-szindróma férfiakban alakul ki, mert 45X kariotípus a jellemző.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"D – az állítás hamis, az indoklás önmagában igaz"},
+      {"question":"<b>Relációanalízis</b><br> Pajzsmirigy túlműködésben fokozódik a hőtermelés, mert az anyagcsere gyorsul.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Hypothyreosisra jellemző tachycardia, mert nő a katekolamin-érzékenység.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> Addison-krízis életveszélyes, mert súlyos hypotonia és elektrolitzavar léphet fel.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Metabolikus szindróma része lehet az obesitas, mert inzulinrezisztencia jellemzi.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Hypoparathyreosisban hypercalcaemia figyelhető meg, mert PTH magas.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"},
+      {"question":"<b>Relációanalízis</b><br> Hyperparathyreosis vesekövet okozhat, mert fokozódik a Ca2+ kiválasztás.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Hashimoto autoimmun betegség, mert anti-TPO antitest gyakori.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> DM2-ben ketoacidózis gyakori, mert inzulinrezisztencia áll fenn.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"C – az állítás önmagában igaz, az indoklás hamis"},
+      {"question":"<b>Relációanalízis</b><br> Acromegaliában nagy az IGF-1 szint, mert megemelkedik a vércukorszint.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés"},
+      {"question":"<b>Relációanalízis</b><br> Gigantizmus epiphysis záródás után jelentkezik, mert a rövid élettartam jellemzi.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"D – az állítás hamis, az indoklás önmagában igaz"},
+      {"question":"<b>Relációanalízis</b><br> Conn-szindrómában alacsony reninszint várható, mert aldoszteron szint magas.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Cushing-szindróma okozhat hypertoniát, mert nátriumretenciót vált ki.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Hypothyreosis depressziót okozhat, mert lassul az idegrendszeri ingerületátvitel.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van"},
+      {"question":"<b>Relációanalízis</b><br> Graves-kórban TSH alacsony, mert autoimmune betegség.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés"},
+      {"question":"<b>Relációanalízis</b><br> Hyperthyreosis fogyással jár, mert csökken az energiafelhasználás.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"C – az állítás önmagában igaz, az indoklás hamis"},
+      {"question":"<b>Relációanalízis</b><br> A Diabetes insipidus kezelésében folyadékmegszorítás szükséges, mert vízretenció áll fenn.","choices":["A – az állítás és az indoklás is igaz, közöttük ok-okozati összefüggés van","B – az állítás és az indoklás önmagában igaz, de közöttük nincs ok-okozati összefüggés","C – az állítás önmagában igaz, az indoklás hamis","D – az állítás hamis, az indoklás önmagában igaz","E – az állítás és az indoklás is hamis"],"answer":"E – az állítás és az indoklás is hamis"}
+    ];
+          
+    let questions = [];
+    let currentQuestion = 0;
+    let score = 0;
+    let timer;
+    let timeLeft = 60;
+    let selectedAnswer = "";
+    const userAnswers = [];
+
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const resultEl = document.getElementById("result");
+    const timerEl = document.getElementById("timer");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function startQuiz(numQuestions) {
+      let availableQuestions = allQuestions.map((q, idx) => ({ ...q, index: idx }));
+      let unusedQuestions = availableQuestions.filter(q => !usedQuestionIndexes_pszicho.includes(q.index));
+      let selectedQuestions = [...unusedQuestions];
+      
+      if (unusedQuestions.length < numQuestions) {
+        // Ha nincs elég új kérdés, engedjük, hogy a régiek közül is válogasson
+        // unusedQuestions = availableQuestions;
+        usedQuestionIndexes_pszicho = [];
+
+        let remainingCount = numQuestions - unusedQuestions.length;
+
+        // Régiekből pótol, amik még nem szerepelnek a kiválasztottak között
+        let remainingPool = availableQuestions.filter(q =>
+          !unusedQuestions.some(sq => sq.index === q.index)
+        );
+
+        let additionalQuestions = remainingPool.slice(0, remainingCount);
+        unusedQuestions = unusedQuestions.concat(additionalQuestions);
+      }
+      
+      questions = shuffleArray(unusedQuestions).slice(0, numQuestions);
+      
+      currentQuestion = 0;
+      score = 0;
+      userAnswers.length = 0;
+      quiz.style.display = "block";
+      resultEl.innerHTML = "";
+      restartBtn.style.display = "none";
+      showQuestion();
+    }
+
+    function shuffleArray(array) {
+      //return array.sort(() => Math.random() - 0.5);
+      for (let i = array.length - 1; i > 0; i--) {
+        // válassz véletlenszámot 0…i között
+        const j = Math.floor(Math.random() * (i + 1));
+        // csere
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function startTimer() {
+      timeLeft = 60;
+      timerEl.textContent = `Hátralévő idő: ${timeLeft} mp`;
+      timer = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `Hátralévő idő: ${timeLeft} mp`;
+        if (timeLeft === 0) {
+          clearInterval(timer);
+          handleNext();
+        }
+      }, 1000);
+    }
+
+    function showQuestion() {
+      clearInterval(timer);
+      startTimer();
+      selectedAnswer = "";
+      
+      const q = questions[currentQuestion];
+      questionEl.innerHTML = q.question;
+      answersEl.innerHTML = "";
+
+      let choicesToShow = q.choices;
+
+      // Igaz–Hamis kérdés felismerése
+      const isTrueFalse =
+        q.choices.length === 2 &&
+        q.choices.includes("Igaz") &&
+        q.choices.includes("Hamis");
+      
+      const isAsszociation = q.question.includes("Asszociáció")
+      const isMultipleChoices = q.question.includes("Többszörös választás")
+      const isRelationAnalysis = q.question.includes("Reláció analízis")
+      
+
+      // Csak akkor keverjük, ha NEM Igaz–Hamis
+      if (!isTrueFalse && !isAsszociation && !isMultipleChoices && !isRelationAnalysis) {
+        choicesToShow = [...q.choices].sort(() => Math.random() - 0.5);
+      }
+
+      choicesToShow.forEach(choice => {
+        const button = document.createElement("button");
+        button.textContent = choice;
+        button.onclick = () => handleAnswer(button, choice);
+        answersEl.appendChild(button);
+      });
+    }
+
+    function handleAnswer(button, selected) {
+      clearInterval(timer);
+      selectedAnswer = selected;
+      
+      if (selectedAnswer !== "") {
+        const correctAnswer = questions[currentQuestion].answer;
+        const currentQuestionIndex = questions[currentQuestion].index; // az allQuestions indexét megőrizzük
+        
+        if (selectedAnswer === correctAnswer) {
+          score++;
+          
+          // Itt azonnal mentjük, ha helyesen válaszolt
+          if (!usedQuestionIndexes_pszicho.includes(currentQuestionIndex)) {
+            usedQuestionIndexes_pszicho.push(currentQuestionIndex);
+            localStorage.setItem('usedQuestions_kortan_endokrin_vizsga', JSON.stringify(usedQuestionIndexes_pszicho));
+          }
+        }
+        
+        userAnswers.push(selectedAnswer);
+      } else {
+        userAnswers.push(null);
+      }
+      
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+
+    function handleNext() {
+      userAnswers.push(null);
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      quiz.style.display = "none";
+      let percent = Math.round((score / questions.length) * 100);
+      let message = "";
+      if (percent >= 90) {
+        message = "Kiváló teljesítmény! 🎉";
+      } else if (percent >= 70) {
+        message = "Jó munka, csak így tovább! 👍";
+      } else {
+        message = "Több gyakorlás szükséges. 📚";
+      }
+      let reviewHtml = "<div class='review'>";
+      questions.forEach((q, index) => {
+        const correct = q.answer;
+        const user = userAnswers[index] || "Nincs válasz";
+        const resultClass = (user === correct) ? "correct" : "incorrect";
+        reviewHtml += `<div><strong>${index + 1}. ${q.question}</strong><br>` +
+                      `Saját válasz: <span class="${resultClass}">${user}</span><br>` +
+                      `Helyes válasz: <strong>${correct}</strong></div>`;
+      });
+      reviewHtml += "</div>";
+      resultEl.innerHTML = `Teszt vége!<br>Pontszám: ${score} / ${questions.length}<br>Teljesítmény: ${percent}%<br>${message}<br>${reviewHtml}`;
+      restartBtn.style.display = "inline-block";
+    }
+
+    restartBtn.onclick = () => {
+      const num = prompt("Hány kérdéssel szeretnél tesztelni?", "20");
+      const numQuestions = parseInt(num) || 20;
+      startQuiz(numQuestions);
+    };
+
+    const num = prompt("Hány kérdéssel szeretnél tesztelni?", "20");
+    const numQuestions = parseInt(num) || 20;
+    startQuiz(numQuestions);
+
+  </script>
+
+</body>
+</html>
