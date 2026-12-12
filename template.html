@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{TITLE}}</title>
+    <style>
+      :root {
+        --bg: #f7f7f5;
+        --card: #fff;
+        --text: #1f2328;
+        --muted: #6b7075;
+        --border: #e2e2de;
+        --accent: #0f766e;
+        --accent-soft: #e8f3f1;
+        --good: #11703a;
+        --good-bg: #e3f4e8;
+        --bad: #b3261e;
+        --bad-bg: #fce8e6;
+        --warn: #8a5a00;
+        --warn-bg: #fff1d6;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 720px;
+        padding: 32px 16px 56px;
+        font:
+          17px/1.6 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        color: var(--text);
+        background: var(--bg);
+      }
+      h1 {
+        margin: 0 0 20px;
+        font-size: 1.6rem;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+
+      /* Buttons */
+      button {
+        font: inherit;
+        font-weight: 600;
+        padding: 10px 22px;
+        color: #fff;
+        background: var(--accent);
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      button:hover {
+        opacity: 0.9;
+      }
+      button.secondary {
+        color: var(--accent);
+        background: var(--card);
+      }
+      button.link {
+        padding: 0;
+        font-weight: 500;
+        font-size: 0.9rem;
+        color: var(--muted);
+        background: none;
+        border: 0;
+        text-decoration: underline;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      /* Start screen */
+      .progress-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+      }
+      .meter {
+        height: 6px;
+        margin: 8px 0 24px;
+        background: var(--border);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .meter div {
+        height: 100%;
+        background: var(--good);
+      }
+      .field {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 0;
+        border-top: 1px solid var(--border);
+      }
+      .field input[type="number"] {
+        width: 90px;
+        padding: 6px 10px;
+        font: inherit;
+        text-align: right;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+      .field small {
+        display: block;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      .field input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--accent);
+      }
+
+      /* Quiz screen */
+      .quiz-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 0.85rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      #quitBtn {
+        margin-left: 14px;
+        font-size: 0.85rem;
+      }
+      .timer-bar {
+        height: 3px;
+        margin: 8px 0 20px;
+        background: var(--border);
+      }
+      .timer-bar div {
+        height: 100%;
+        width: 100%;
+        background: var(--accent);
+      }
+      .low #timerText {
+        color: var(--bad);
+      }
+      .low .timer-bar div {
+        background: var(--bad);
+      }
+      .label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .question {
+        margin: 2px 0 16px;
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .option:hover,
+      .option.selected {
+        border-color: var(--accent);
+      }
+      .option.selected {
+        background: var(--accent-soft);
+      }
+      .option input {
+        flex-shrink: 0;
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--accent);
+      }
+      .option .letter {
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .answered .option {
+        cursor: default;
+      }
+      .option.is-correct {
+        background: var(--good-bg);
+        border-color: var(--good);
+        color: var(--good);
+      }
+      .option.is-wrong {
+        background: var(--bad-bg);
+        border-color: var(--bad);
+        color: var(--bad);
+      }
+      .option.is-missed {
+        background: var(--warn-bg);
+        border-color: var(--warn);
+        color: var(--warn);
+      }
+      .feedback {
+        margin-top: 14px;
+        font-weight: 600;
+      }
+
+      /* Results */
+      .score {
+        text-align: center;
+        margin-bottom: 16px;
+      }
+      .ring {
+        position: relative;
+        width: 140px;
+        height: 140px;
+        margin: 0 auto 12px;
+      }
+      .ring svg {
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+      }
+      .ring circle {
+        fill: none;
+        stroke-width: 10;
+      }
+      .ring .track {
+        stroke: var(--border);
+      }
+      .ring .excellent {
+        stroke: var(--good);
+      }
+      .ring .good {
+        stroke: var(--accent);
+      }
+      .ring .needs-work {
+        stroke: var(--warn);
+      }
+      .ring-text {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .ring-text strong {
+        font-size: 1.6rem;
+      }
+      .score-message {
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+      .score .actions {
+        justify-content: center;
+      }
+
+      .review {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .review-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        font-weight: 600;
+      }
+      .badge {
+        flex-shrink: 0;
+        min-width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        color: #fff;
+        background: var(--bad);
+      }
+      .badge.correct {
+        background: var(--good);
+      }
+      .badge.partial {
+        background: var(--warn);
+      }
+      .section-title {
+        margin: 12px 0 4px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .line {
+        display: flex;
+        gap: 8px;
+        padding: 6px 10px;
+        margin-bottom: 4px;
+        border-radius: 6px;
+      }
+      .line b {
+        width: 1.2em;
+        flex-shrink: 0;
+        text-align: center;
+      }
+      .line.good {
+        background: var(--good-bg);
+        color: var(--good);
+      }
+      .line.bad {
+        background: var(--bad-bg);
+        color: var(--bad);
+      }
+      .line.warn {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>{{TITLE}}</h1>
+
+    <!-- Start screen -->
+    <section id="startScreen" class="card">
+      <div class="progress-head">
+        <span id="progressText"></span>
+        <button id="resetBtn" class="link" type="button">
+          Haladás törlése
+        </button>
+      </div>
+      <div class="meter"><div id="progressBar"></div></div>
+
+      <form id="startForm">
+        <label class="field">
+          <span>Kérdések száma</span>
+          <input id="countInput" type="number" min="1" required />
+        </label>
+        <label class="field">
+          <span
+            >Időkorlát kérdésenként (mp)<small>0 = nincs időkorlát</small></span
+          >
+          <input id="timeInput" type="number" min="0" max="600" required />
+        </label>
+        <label class="field">
+          <span
+            >Válaszok keverése<small
+              >A válaszlehetőségek sorrendje minden alkalommal más</small
+            ></span
+          >
+          <input id="shuffleInput" type="checkbox" />
+        </label>
+        <label class="field">
+          <span
+            >Gyakorló mód<small
+              >A helyes válasz rögtön a kérdés után látszik</small
+            ></span
+          >
+          <input id="practiceInput" type="checkbox" />
+        </label>
+        <div class="actions"><button type="submit">Kezdés</button></div>
+      </form>
+    </section>
+
+    <!-- Question screen -->
+    <section id="quizScreen" class="card" hidden>
+      <div class="quiz-head">
+        <span id="counter"></span>
+        <span>
+          <span id="timerText"></span>
+          <button id="quitBtn" class="link" type="button">Újrakezdés</button>
+        </span>
+      </div>
+      <div class="timer-bar" id="timerBar"><div></div></div>
+      <div class="label" id="qLabel"></div>
+      <div class="question" id="qText"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback" hidden></div>
+      <div class="actions"><button id="mainBtn" type="button"></button></div>
+    </section>
+
+    <!-- Results screen -->
+    <section id="resultScreen" hidden>
+      <div class="card score" id="scoreCard"></div>
+      <div class="review" id="review"></div>
+    </section>
+
+    <script>
+      const STORAGE_KEY = {{STORAGE_KEY}};
+      const RAW_QUESTIONS = {{QUESTIONS}};
+
+      const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const $ = (id) => document.getElementById(id);
+
+      // ---------- Storage (fails silently where localStorage is blocked) ----------
+
+      const store = {
+        get(key, fallback) {
+          try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+        },
+        set(key, value) {
+          try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+        },
+      };
+
+      // ---------- Questions ----------
+
+      // A short fingerprint of the question, so saved progress survives edits to other questions
+      function fingerprint(text) {
+        let h = 5381;
+        for (const ch of text) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0;
+        return h.toString(36);
+      }
+
+      // Accepts { type, question, choices, answer } and the older
+      // { question: "<b>Type</b><br> Text", choices: ["A – ..."], answer: ["A"] }
+      function normalize(raw) {
+        let label = raw.type || "";
+        let text = raw.question;
+        const legacy = text.match(/^\s*<b>(.*?)<\/b>\s*(?:<br\s*\/?>)?\s*([\s\S]*)$/);
+        if (legacy) [label, text] = [label || legacy[1], legacy[2]];
+
+        const answers = new Set(raw.answer);
+        const options = raw.choices.map((choice, i) => {
+          const prefixed = choice.match(/^([A-Z])\s*[–-]\s*([\s\S]*)$/);
+          const key = prefixed ? prefixed[1] : LETTERS[i];
+          const optionText = prefixed ? prefixed[2] : choice;
+          return { text: optionText, correct: answers.has(key) || answers.has(choice) || answers.has(optionText) };
+        });
+
+        const texts = options.map((o) => o.text);
+        return {
+          id: fingerprint(label + text + texts.join("|")),
+          label,
+          text,
+          options,
+          trueFalse: texts.length === 2 && texts.includes("Igaz") && texts.includes("Hamis"),
+        };
+      }
+
+      const questions = RAW_QUESTIONS.map(normalize);
+
+      function shuffle(list) {
+        const a = [...list];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      // ---------- State ----------
+
+      const SETTINGS_KEY = STORAGE_KEY + "_settings";
+      const settings = Object.assign(
+        { count: 20, time: 60, shuffle: false, practice: false },
+        store.get(SETTINGS_KEY, {})
+      );
+      // Only string ids count; older pages stored question indexes
+      const mastered = new Set(store.get(STORAGE_KEY, []).filter((id) => typeof id === "string"));
+      const saveMastered = () => store.set(STORAGE_KEY, [...mastered]);
+
+      let round = null;   // { items: [{ q, options, picked, status }], index }
+      let timer = null;
+      let timeLeft = 0;
+
+      function show(screen) {
+        for (const id of ["startScreen", "quizScreen", "resultScreen"]) $(id).hidden = id !== screen;
+        window.scrollTo(0, 0);
+      }
+
+      // ---------- Start screen ----------
+
+      function renderStart() {
+        const known = questions.filter((q) => mastered.has(q.id)).length;
+        $("progressText").textContent = `${known} / ${questions.length} kérdés elsajátítva`;
+        $("progressBar").style.width = `${(known / questions.length) * 100}%`;
+        $("resetBtn").hidden = known === 0;
+        $("resetBtn").textContent = "Haladás törlése";
+        stopTimer();
+
+        $("countInput").max = questions.length;
+        $("countInput").value = Math.min(settings.count, questions.length);
+        $("timeInput").value = settings.time;
+        $("shuffleInput").checked = settings.shuffle;
+        $("practiceInput").checked = settings.practice;
+        show("startScreen");
+      }
+
+      // Buttons that need a second click, so they can't be triggered by accident
+      const CONFIRM = "Biztosan? Kattints újra";
+      function confirmTwice(button, label, action) {
+        button.textContent = label;
+        button.onclick = () => {
+          if (button.textContent !== CONFIRM) button.textContent = CONFIRM;
+          else action();
+        };
+      }
+
+      confirmTwice($("resetBtn"), "Haladás törlése", () => {
+        mastered.clear();
+        saveMastered();
+        renderStart();
+      });
+
+      $("startForm").onsubmit = (event) => {
+        event.preventDefault();
+        settings.count = Math.max(1, Math.min(questions.length, parseInt($("countInput").value) || 20));
+        settings.time = Math.max(0, Math.min(600, parseInt($("timeInput").value) || 0));
+        settings.shuffle = $("shuffleInput").checked;
+        settings.practice = $("practiceInput").checked;
+        store.set(SETTINGS_KEY, settings);
+
+        // Questions not yet mastered come first
+        const fresh = shuffle(questions.filter((q) => !mastered.has(q.id)));
+        const known = shuffle(questions.filter((q) => mastered.has(q.id)));
+        startRound([...fresh, ...known].slice(0, settings.count));
+      };
+
+      // ---------- Quiz ----------
+
+      function startRound(list) {
+        round = {
+          index: 0,
+          items: list.map((q) => ({
+            q,
+            options: settings.shuffle && !q.trueFalse ? shuffle(q.options) : q.options,
+            picked: new Set(),
+            status: null,
+          })),
+        };
+        show("quizScreen");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const item = round.items[round.index];
+        $("counter").textContent = `${round.index + 1} / ${round.items.length}`;
+        $("qLabel").textContent = item.q.label;
+        $("qText").textContent = item.q.text;
+        $("feedback").hidden = true;
+        $("options").classList.remove("answered");
+        $("options").replaceChildren(
+          ...item.options.map((option, i) => {
+            const row = document.createElement("label");
+            row.className = "option";
+            const box = document.createElement("input");
+            box.type = "checkbox";
+            box.onchange = () => {
+              box.checked ? item.picked.add(option) : item.picked.delete(option);
+              row.classList.toggle("selected", box.checked);
+            };
+            row.append(box);
+            if (!item.q.trueFalse) {
+              const letter = document.createElement("span");
+              letter.className = "letter";
+              letter.textContent = LETTERS[i];
+              row.append(letter);
+            }
+            const text = document.createElement("span");
+            text.textContent = option.text;
+            row.append(text);
+            option.row = row;
+            return row;
+          })
+        );
+        $("quitBtn").textContent = "Újrakezdés";
+        $("mainBtn").textContent = "Válasz beküldése";
+        $("mainBtn").onclick = () => submit(false);
+        startTimer();
+      }
+
+      function submit(timedOut) {
+        stopTimer();
+        const item = round.items[round.index];
+        const correct = item.options.filter((o) => o.correct);
+        const hits = correct.filter((o) => item.picked.has(o)).length;
+        const allRight = hits === correct.length && item.picked.size === correct.length;
+
+        if (timedOut) item.status = "timeout";
+        else if (allRight) item.status = "correct";
+        else if (hits > 0) item.status = "partial";
+        else item.status = "wrong";
+
+        if (item.status === "correct") {
+          mastered.add(item.q.id);
+          saveMastered();
+        }
+
+        if (settings.practice) showFeedback(item);
+        else next();
+      }
+
+      function showFeedback(item) {
+        $("options").classList.add("answered");
+        for (const option of item.options) {
+          const picked = item.picked.has(option);
+          option.row.querySelector("input").disabled = true;
+          option.row.classList.remove("selected");
+          if (option.correct && picked) option.row.classList.add("is-correct");
+          else if (option.correct) option.row.classList.add("is-missed");
+          else if (picked) option.row.classList.add("is-wrong");
+        }
+        const messages = {
+          correct: ["Helyes!", "--good"],
+          partial: ["Részben helyes", "--warn"],
+          wrong: ["Helytelen", "--bad"],
+          timeout: ["Lejárt az idő", "--bad"],
+        };
+        const [message, color] = messages[item.status];
+        $("feedback").textContent = message;
+        $("feedback").style.color = `var(${color})`;
+        $("feedback").hidden = false;
+
+        const last = round.index === round.items.length - 1;
+        $("mainBtn").textContent = last ? "Eredmények" : "Következő";
+        $("mainBtn").onclick = next;
+      }
+
+      function next() {
+        round.index++;
+        if (round.index < round.items.length) showQuestion();
+        else showResults();
+      }
+
+      // ---------- Timer ----------
+
+      function startTimer() {
+        stopTimer();
+        const off = settings.time === 0;
+        $("timerBar").hidden = off;
+        $("timerText").hidden = off;
+        if (off) return;
+        timeLeft = settings.time;
+        renderTimer();
+        timer = setInterval(() => {
+          timeLeft--;
+          renderTimer();
+          if (timeLeft <= 0) submit(true);
+        }, 1000);
+      }
+
+      function stopTimer() {
+        clearInterval(timer);
+        timer = null;
+      }
+
+      function renderTimer() {
+        $("timerText").textContent = `${timeLeft} mp`;
+        $("timerBar").firstElementChild.style.width = `${(timeLeft / settings.time) * 100}%`;
+        $("quizScreen").classList.toggle("low", timeLeft <= 10);
+      }
+
+      // ---------- Results ----------
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function line(kind, icon, text) {
+        const row = el("div", "line " + kind);
+        row.append(el("b", "", icon), el("span", "", text));
+        return row;
+      }
+
+      function showResults() {
+        const items = round.items;
+        const score = items.filter((i) => i.status === "correct").length;
+        const percent = Math.round((score / items.length) * 100);
+        const level = percent >= 90 ? "excellent" : percent >= 70 ? "good" : "needs-work";
+        const message = { excellent: "Kiváló teljesítmény!", good: "Jó munka!", "needs-work": "Több gyakorlás szükséges" }[level];
+        const circumference = 2 * Math.PI * 60;
+
+        const card = $("scoreCard");
+        card.innerHTML = `
+          <div class="ring">
+            <svg viewBox="0 0 140 140">
+              <circle class="track" cx="70" cy="70" r="60"/>
+              <circle class="${level}" cx="70" cy="70" r="60" stroke-linecap="round"
+                      stroke-dasharray="${circumference}" stroke-dashoffset="${circumference * (1 - score / items.length)}"/>
+            </svg>
+            <div class="ring-text"><strong>${score}/${items.length}</strong><span class="muted">${percent}%</span></div>
+          </div>
+          <div class="score-message">${message}</div>`;
+
+        const actions = el("div", "actions");
+        const mistakes = items.filter((i) => i.status !== "correct").map((i) => i.q);
+        if (mistakes.length) {
+          const retry = el("button", "", `Hibák újra (${mistakes.length})`);
+          retry.onclick = () => startRound(shuffle(mistakes));
+          actions.append(retry);
+        }
+        const again = el("button", "secondary", "Új teszt");
+        again.onclick = renderStart;
+        actions.append(again);
+        card.append(actions);
+
+        $("review").replaceChildren(...items.map(reviewCard));
+        show("resultScreen");
+      }
+
+      function reviewCard(item, index) {
+        const card = el("div", "card");
+        const head = el("div", "review-head");
+        const title = el("div");
+        title.append(el("div", "label", item.q.label), el("div", "", item.q.text));
+        head.append(el("span", "badge " + item.status, index + 1), title);
+        card.append(head);
+
+        const name = (option) => (item.q.trueFalse ? "" : LETTERS[item.options.indexOf(option)] + " – ") + option.text;
+
+        card.append(el("div", "section-title", "A te válaszod"));
+        if (item.status === "timeout") card.append(line("bad", "✗", "Lejárt az idő"));
+        else if (item.picked.size === 0) card.append(line("bad", "✗", "Nincs válasz"));
+        for (const option of item.options) {
+          const picked = item.picked.has(option);
+          if (picked && option.correct) card.append(line("good", "✓", name(option)));
+          else if (picked) card.append(line("bad", "✗", name(option)));
+          else if (option.correct && item.status !== "timeout" && item.picked.size) card.append(line("warn", "!", name(option) + " (kimaradt)"));
+        }
+
+        const correct = item.options.filter((o) => o.correct);
+        card.append(el("div", "section-title", correct.length > 1 ? "Helyes válaszok" : "Helyes válasz"));
+        for (const option of correct) card.append(line("good", "✓", name(option)));
+        return card;
+      }
+
+      // Leave the current round and go back to the start screen
+      confirmTwice($("quitBtn"), "Újrakezdés", renderStart);
+
+      renderStart();
+    </script>
+  </body>
+</html>

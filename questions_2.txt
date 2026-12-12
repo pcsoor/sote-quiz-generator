@@ -1,0 +1,804 @@
+191. Mely tényezők fokozzák a reflux kialakulásának kockázatát?
+A) Koffein megvonása
+B) Csokoládé és zsíros ételek fogyasztása
+C) Dohányzás
+D) Soványság
+
+192. Melyek a reflux tipikus tünetei?
+A) Gyomorégés
+B) Regurgitáció
+C) Hasmenés
+D) Böfögés
+
+193. Melyek az atípusos reflux tünetei lehetnek?
+A) Krónikus köhögés
+B) Rekedtség
+C) Láz
+D) Mellkasi fájdalom
+
+194. Mely élelmiszerek ronthatják a refluxos panaszokat?
+A) Alacsony zsírtartalmú tej
+B) Csokoládé
+C) Fokhagyma
+D) Szénsavmentes italok
+
+195. Mely életmódbeli tényezők csökkenthetik a reflux panaszokat?
+A) Testsúlycsökkentés
+B) Ágy fejvégének megemelése
+C) Esti nagy étkezések
+D) Étkezés utáni séta
+
+196. Mely gyógyszerek csökkenthetik a reflux tüneteit?
+A) NSAID-ok
+B) H₂-receptor blokkolók
+C) Prokinetikumok
+D) Protonpumpa-serkentők
+
+197. Melyek a Barrett-oesophagus jellemzői?
+A) Reflux szövődmény
+B) Rákmegelőző állapot
+C) Fájdalommentes
+D) Autoimmun betegség
+
+198. Melyek a fekélybetegség kialakulásában szerepet játszó tényezők?
+A) Magas rostbevitel
+B) Helicobacter pylori fertőzés
+C) NSAID-rendszeres használata
+D) Stressz
+
+199. Melyek a nyombélfekély jellemzői?
+A) Főként fiatalabb korban alakul ki
+B) Fájdalom evésre szűnik
+C) Étkezés után azonnali fájdalom
+D) Korai epigastriális fájdalom
+
+200. Melyek a gyomorfekély lehetséges szövődményei?
+A) Pylorus dilatáció
+B) Vérzés
+C) Perforáció
+D) Penetráció
+
+201. Mely diagnosztikai módszerek alkalmasak H. pylori kimutatására?
+A) Biopszia
+B) Szerológia
+C) Kolonoszkópia
+D) Rectoscopia
+
+202. Mely betegségek járhatnak halitózissal (bűzös lehelettel)?
+A) Szívizomgyulladás
+B) Achalasia
+C) Sjögren-szindróma
+D) Vastagbél carcinoma
+
+203. Mely tünetek tartoznak a felső gastrointestinalis vérzéshez?
+A) Melaena
+B) Fogyás
+C) Haematemesis
+D) Hematochesia
+
+204. Melyek a gyomorrák kockázati tényezői?
+A) Magas C-vitamin-bevitel
+B) Füstölt, sós ételek
+C) Helicobacter pylori fertőzés
+D) A vércsoport
+
+205. Mely tényezők segítik a fekélybetegség gyógyulását?
+A) Alkohol rendszeres fogyasztása
+B) NSAID elhagyása
+C) Protonpumpa-gátló
+D) Helicobacter fertőzés
+
+206. Melyek lehetnek az akut vérzés tünetei?
+A) Sápadtság
+B) Gyengeség
+C) Hőemelkedés
+D) Szomjúság
+
+207. Melyik endoszkópos módszer alkalmas vérzéscsillapításra?
+A) Elektrokoaguláció
+B) Laserkoaguláció
+C) PCR-vizsgálat
+D) DNS meghatározás
+
+208. Mely tényezők fokozzák a Crohn-betegség kialakulását?
+A) Magas rostbevitel
+B) Genetikai hajlam
+C) Dohányzás
+D) Stressz
+
+209. Melyek Crohn-betegség extraintestinalis tünetei lehetnek?
+A) Dermatitis herpetiformis
+B) Iritis
+C) Arthritis
+D) Uveitis
+
+210. Mely laborparaméterek emelkedhetnek Crohn-betegségben?
+A) Lipáz
+B) We
+C) CRP
+D) Fehérvérsejtszám
+
+211. Mely tünetek jellemzőek a colitis ulcerosára?
+A) Véres-nyákos hasmenés
+B) Láz
+C) Puffadás
+D) Éjszakai hasmenés
+
+212. Mely bélszakaszok érintettek leggyakrabban Crohn-betegségben?
+A) Terminális ileum
+B) Colon
+C) Jejunum
+D) Rectum
+
+213. Mely gyógyszerek használhatók colitis ulcerosában?
+A) 5-ASA
+B) Kortikoszteroid
+C) Immunszuppresszív szerek
+D) Protonpumpa-gátlók
+
+214. Mely vitaminhiányok jellemzőek malabsorptióra?
+A) A-vitamin
+B) C-vitamin
+C) K-vitamin
+D) D-vitamin
+
+215. Melyek a maldigestio leggyakoribb okai?
+A) Vesebetegség
+B) Epesavvesztés
+C) Ileumresectio
+D) Pancreas elégtelenség
+
+216. Mely diagnosztikus módszerek alkalmasak a malabsorptio vizsgálatára?
+A) D-xilóz teszt
+B) Széklet zsírtartalom mérése
+C) Vizelet tenyésztés
+D) H₂-kilégzési teszt
+
+217. Melyek az IBS jellemző tünetei?
+A) Hasi fájdalom
+B) Kínzó vizelési inger
+C) Éjszakai hasmenés
+D) Székletürítési zavarok
+
+218. Mely életmódbeli tényezők javíthatják az IBS tüneteit?
+A) Rostban gazdag étrend
+B) Stresszcsökkentés
+C) FODMAP-diéta
+D) Folyadékmegvonás
+
+219. Melyek a diverticulitis tipikus tünetei?
+A) Hasi fájdalom
+B) Puffadás
+C) Véres széklet
+D) Láz
+
+220. Melyek a colonpolypok típusai?
+A) Hyperplasiás
+B) Gyulladásos
+C) Adenomás
+D) Fibrosus
+
+221. Mely tényezők növelik a coloncarcinoma kockázatát?
+A) Zsírban szegény étrend
+B) Colitis ulcerosa
+C) Családi polipózis
+D) Soványság
+
+222. Mely módszerek alkalmasak coloncarcinoma kimutatására?
+A) Colonoscopia
+B) Széklet occult vér vizsgálat
+C) D-xilóz teszt
+D) CT
+
+223. Melyek a colitis ulcerosa szövődményei lehetnek?
+A) Toxicus megacolon
+B) Vérzés
+C) Fissura
+D) Fistula
+
+224. Mely tényezők növelik a diverticulosis kialakulásának esélyét?
+A) Rostszegény étrend
+B) Időskor
+C) Székrekedés
+D) Magas rostbevitel
+
+225. Mely tényezők okozhatnak májcirrhosist?
+A) Krónikus alkoholizmus
+B) Hepatitis B vagy C fertőzés
+C) Vashiány
+D) Metabolikus diszfunkcióval asszociált steatosis előrehaladott formája
+
+226. Mely laborértékek emelkednek májkárosodásban?
+A) Kreatinin
+B) GOT (AST)
+C) GPT (ALT)
+D) Karbamid
+
+227. Mely vitaminokat kell pótolni alkoholos májbetegségben?
+A) B1-vitamin (tiamin)
+B) Folsav
+C) B6-vitamin
+D) E-vitamin
+
+228. Mely élelmiszerek kerülendők májcirrhosisban?
+A) Alkoholos italok
+B) Füstölt, sós ételek
+C) Főtt rizs
+D) Zsíros húsok
+
+229. Mely tünetek jellemzőek portalis hypertensióra?
+A) Oesophagus varix
+B) Ascites
+C) Splenomegalia
+D) Tachycardia
+
+230. Mi állhat a metabolikus diszfunkcióval asszociált zsírmáj hátterében?
+A) Soványság
+B) Inzulinrezisztencia
+C) Cinkhiány
+D) 2-es típusú diabetes mellitus
+
+231. Mely étrendi elvek érvényesek májcirrhosisban?
+A) Alkoholfogyasztás kerülése
+B) Teljes zsírszegény étrend kötelező
+C) Nátriumbevitel csökkentése ascites esetén
+D) Mérsékelt fehérjebevitel
+
+232. Mely laborparaméterek emelkedése utal cholestasisra?
+A) Kreatinin
+B) Alkalikus foszfatáz (ALP)
+C) Bilirubin
+D) GGT
+
+233. Mely vitaminokat raktározza a máj?
+A) D-vitamin
+B) A-vitamin
+C) C-vitamin
+D) K-vitamin
+
+234. Mely tünetek jellemzőek a májencephalopathiára?
+A) Tremor
+B) Zavarodottság
+C) Aluszékonyság
+D) Szívdobogásérzés
+
+235. Mely vizsgálatok segíthetnek a májcirrhosis diagnózisában?
+A) Fibroscan
+B) Carotis ultrahang
+C) Májbiopszia
+D) EKG
+
+236. Mely étrendi tanácsok fontosak májencephalopathiában?
+A) Fehérjepótlás fokozatos visszaépítése a tünetek enyhülése után
+B) Alkohol kis mennyiségben megengedett
+C) Szénhidrátbevitel fedezze az energiaszükségletet
+D) Fehérjeforrások növényi arányának csökkentése
+
+237. Mely tényezők gyorsítják a májkárosodás progresszióját?
+A) További alkoholbevitel
+B) Nem kezelt vírusfertőzés
+C) Soványság
+D) Rostban gazdag étrend
+
+238. Mely vitaminhiányok gyakoriak krónikus májbetegségekben?
+A) B1-vitamin
+B) D-vitamin
+C) Folsav
+D) C-vitamin
+
+239. Mely tünetek utalhatnak előrehaladott májcirrhosisra?
+A) Polydypsia
+B) Polyuria
+C) Póknaevusok
+D) Ascites
+
+240. Mely étrendi hibák ronthatják az ascitest?
+A) Sóbevitel növelése
+B) Füstölt ételek fogyasztása
+C) Korlátlan folyadékbevitel
+D) Gyümölcsfogyasztás
+
+241. Mely laborértékek segítenek a májműködés megítélésében?
+A) Bilirubin
+B) Albumin
+C) Kreatinin
+D) HbA1c
+
+242. Mely tényezők hajlamosítanak epekőképződésre?
+A) Elhízás
+B) Alacsony zsírtartalmú étrend
+C) Rendszeres testmozgás
+D) Női nem, hormonális hatások
+
+243. Mely ételek fogyasztása válthat ki epepanaszokat?
+A) Zsíros, füstölt húsok
+B) Csokoládé, tejszínhab
+C) Párolt sárgarépa
+D) Fűszerezett ételek
+
+244. Mely laborparaméterek emelkedhetnek epeúti elzáródás esetén?
+A) Kreatinin
+B) Alkalikus foszfatáz (ALP)
+C) GGT
+D) Bilirubin
+
+245. Mely vitaminok felszívódása károsodik cholestasisban?
+A) A-vitamin
+B) D-vitamin
+C) K-vitamin
+D) C-vitamin
+
+246. Mely tünetek jellemzőek akut epehólyag-gyulladásra?
+A) Bal bordaív alatti fájdalom
+B) Láz, hidegrázás
+C) Hányinger, hányás
+D) Vérnyomásesés
+
+247. Mely étrendi tanácsok érvényesek epebetegek számára?
+A) Nagyobb adagok, gyakori étkezések
+B) Zsírszegény étrend
+C) Kerülni a puffasztó ételeket
+D) Magas zsírtartalmú étrend
+
+248. Melyik hormon segíti az epe kiürülését a patkóbélbe?
+A) Gasztrin
+B) Kolecisztokinin (CCK)
+C) Szekretin
+D) Adrenalin
+
+249. Mely szövődmények fordulhatnak elő epeúti elzáródás esetén?
+A) Sárgaság (icterus)
+B) Zsírfelszívódási zavar
+C) Magas vérnyomás
+D) Zsírszéklet (steatorrhoea)
+
+250. Mely tényezők segíthetnek megelőzni az epebetegségeket?
+A) Normál testsúly fenntartása
+B) Mérsékelt zsírfogyasztás
+C) Gyakori koplalás
+D) Rendszeres fizikai aktivitás
+
+251. Mely étrendi hibák ronthatják az epepanaszokat?
+A) Alacsony zsiradékbevitel
+B) Egyszeri nagy étkezések
+C) Alkohol fogyasztása
+D) Puffasztó zöldségfogyasztás
+
+252. Mely állapotok hajlamosítanak epepangásra (cholestasisra)?
+A) Epeúti elzáródás
+B) Májcirrhosis
+C) Vashiány
+D) Várandósság
+
+253. Melyik állítás igaz a posztoperatív (epehólyag-eltávolítás utáni) étrendre?
+A) Magas rosttartalom már a műtét után azonnal
+B) Kis, gyakori, zsírszegény étkezések
+C) Fokozatos étrendi visszaépítés
+D) Alkohol kerülése
+
+254. Mely laborparaméterek emelkedése jellemző epeúti betegségeknél?
+A) Bilirubin
+B) Alkalikus foszfatáz (ALP)
+C) GGT
+D) Kreatinin
+
+255. Mely tünetek NEM jellemzőek epehólyag-gyulladásra?
+A) Fájdalom a jobb bordaív alatt
+B) Polyuria
+C) Sárgaság
+D) Láz
+
+256. Mely tápanyagok felszívódása romlik epehiány esetén?
+A) Szénhidrátok
+B) Zsírok
+C) A-, D-, E-, K-vitaminok
+D) Fehérjék
+
+257. Mely kockázati tényezők szerepelnek az epekőképződés hátterében?
+A) Elhízás
+B) Gyorsütemű fogyás
+C) Fokozott rostbevitel
+D) Magas zsírtartalmú étrend
+
+258. Mely diétás elvek érvényesek epebetegségek után?
+A) Zsírdús étrend
+B) Kis adagokban, gyakran enni
+C) Puffasztó ételek kerülése
+D) Rostban dús étrend minden esetben
+
+259. Mely tényezők hajlamosítanak pancreatitis kialakulására?
+A) Rostban gazdag étrend
+B) Alkoholizmus
+C) Elhízás
+D) Epekő
+
+260. Mely laborparaméterek emelkednek akut pancreatitisben?
+A) Amiláz
+B) Lipáz
+C) Kreatinin
+D) Hematokrit
+
+261. Mely tünetek jellemzőek akut pancreatitisre?
+A) Hasi fájdalom
+B) Hányás
+C) Zsírszéklet
+D) Láz
+
+262. Mely diétás elvek fontosak krónikus pancreatitisben?
+A) Kis, gyakori étkezések
+B) Zsírszegény étrend
+C) Rostban gazdag étrend
+D) Alkohol tilalma
+
+263. Mely vitaminok hiánya jellemző pancreas-elégtelenségben?
+A) A-vitamin
+B) E-vitamin
+C) K-vitamin
+D) C-vitamin
+
+264. Mely enzimeket termeli a pancreas exokrin része?
+A) Gastrin
+B) Tripszin
+C) Amiláz
+D) Lipáz
+
+265. Mely hormonokat termeli a pancreas endokrin része?
+A) Inzulin
+B) Glukagon
+C) Szomatosztatin
+D) Kolecisztokinin
+
+266. Melyik állítás igaz a pancreas exokrin működésére?
+A) Az emésztőenzimeket a patkóbélbe juttatja
+B) A zsírok bontásáért is felelős
+C) Vércukorszintet szabályoz
+D) Fehérjéket nem bont
+
+267. Mely tünetek jellemzőek krónikus pancreatitisre?
+A) Zsírszéklet
+B) Fogyás
+C) Hasmenés
+D) Orrvérzés
+
+268. Mely tényezők kerülendők pancreas-betegségekben?
+A) Alkohol
+B) Zsíros ételek
+C) Puffasztó ételek
+D) Főtt zöldség
+
+269. Mely laborparaméterek utalhatnak pancreas-elégtelenségre?
+A) Alacsony szérum-amiláz
+B) Csökkent transzamináz
+C) Magas bilirubin
+D) Csökkent zsírfelszívódás
+
+270. Melyik hormon csökkenti a vércukorszintet?
+A) Inzulin
+B) Glukagon
+C) Szomatosztatin
+D) Adrenalin
+
+271. Melyik hormon emeli a vércukorszintet?
+A) Glukagon
+B) Kortizol
+C) Adrenalin
+D) Inzulin
+
+272. Mely tünetek utalhatnak pancreas carcinoma jelenlétére?
+A) Hízás
+B) Fájdalom a hátban
+C) Sárgaság
+D) Fokozott étvágy
+
+273. Mely diétás elvek érvényesek pancreas műtét után?
+A) Fokozatos étrendi visszaépítés
+B) Zsírszegény étrend
+C) Kis adagokban étkezni
+D) Alkohol megengedett
+
+274. Mely enzimek bontják a fehérjéket a hasnyálmirigyben?
+A) Tripszin
+B) Kimotripszin
+C) Lipáz
+D) Amiláz
+
+275. Mely kórképek esetén fordulhat elő pancreas-elégtelenség?
+A) Krónikus pancreatitis
+B) Cisztás fibrózis
+C) Májcirrhosis
+D) Pancreas carcinoma
+
+276. Mely tényezők hajlamosítanak elhízásra?
+A) Genetikai hajlam
+B) Fizikai inaktivitás
+C) Magas rostbevitel
+D) Magas kalóriabevitel
+
+277. Mely hormonok vesznek részt az étvágy szabályozásában?
+A) Leptin
+B) Ghrelin
+C) Adrenalin
+D) Kortizol
+
+278. Mely betegségek társulhatnak az elhízáshoz?
+A) 2-es típusú diabetes
+B) Hypertonia
+C) Diszlipidémia
+D) Anémia
+
+279. Melyek segítik a jóllakottságot és az energiaegyensúlyt?
+A) Finomított szénhidrátok
+B) Fehérjék
+C) Rostok
+D) Alkohol
+
+280. Mely laborparaméterek változhatnak elhízásban?
+A) Triglicerid emelkedik
+B) HDL-koleszterin csökken
+C) Vércukorszint nő
+D) Kreatinin csökken
+
+281. Mely tényezők csökkentik az energiafelhasználást?
+A) Izomtömeg-csökkenés
+B) Stressz
+C) Alváshiány
+D) Hosszú ülő életmód
+
+282. Mely diétás elvek segíthetnek az elhízás megelőzésében?
+A) Rostban gazdag étrend
+B) Magas zsírbevitel
+C) Kis adagok, gyakori étkezés
+D) Cukros italok kerülése
+
+283. Mely szövődmények gyakoriak viszcerális elhízásban?
+A) Magas vérnyomás
+B) Hipokalcémia
+C) Inzulinrezisztencia
+D) Szív-érrendszeri betegség
+
+284. Mely hormonális eltérések fordulhatnak elő obesitasban?
+A) Leptinrezisztencia
+B) Hyperinzulinizmus
+C) Kortizolhiány
+D) Inzulinrezisztencia
+
+285. Mely tápanyagokat javasolt csökkenteni fogyókúrában?
+A) Alkohol
+B) Finomított szénhidrátok
+C) Fehérjék
+D) Zsírok
+
+286. Mely életmódbeli tényezők segítik a testsúlycsökkentést?
+A) Éhezés
+B) Megfelelő alvás
+C) Rendszeres fizikai aktivitás
+D) Kiegyensúlyozott étkezés
+
+287. Melyek a metabolikus szindróma jellemzői?
+A) Hiponatrémia
+B) Hypertonia
+C) Inzulinrezisztencia
+D) Hasi elhízás
+
+288. Mely vitaminok szintje csökkenhet elhízásban?
+A) D-vitamin
+B) C-vitamin
+C) B12-vitamin
+D) A-vitamin
+
+289. Melyik állítás igaz az alapanyagcserére?
+A) Az izomtömeg növeli az alapanyagcserét
+B) Az életkor előrehaladtával csökken
+C) Az elhízás növeli az alapanyagcserét
+D) A stressz csökkenti
+
+290. Mely tényezők vezethetnek jojó-effektushoz?
+A) Folyamatos diétaváltogatás
+B) Túlzottan alacsony kalóriabevitel
+C) Hirtelen fogyás
+D) Rendszeres testmozgás
+
+291. Mely élelmiszerek segítik a teltségérzetet?
+A) Zöldségek
+B) Cukros italok
+C) Fehérjében gazdag ételek
+D) Teljes kiőrlésű gabonák
+
+292. Mely pszichés tényezők nehezítik a fogyást?
+A) Stressz
+B) Pozitív énkép
+C) Érzelmi evés
+D) Depresszió
+
+293. Mely kezelések tartoznak az elhízás terápiájához?
+A) Életmódváltás
+B) Diétás tanácsadás
+C) Csak gyógyszeres kezelés
+D) Pszichológiai támogatás
+
+294. Mely tényezők növelik a viszcerális zsírt?
+A) Alváshiány
+B) Hormonális zavarok
+C) Rostbevitel növelése
+D) Stressz
+
+295. Mely étrendi hibák rontják a fogyás sikerét?
+A) Rostbevitel növelése
+B) Magas zsírtartalmú ételek
+C) Alkohol
+D) Egyszeri nagy étkezések
+
+296. Mely mozgásformák javasoltak elhízottaknak?
+A) Séta
+B) Úszás
+C) Kerékpározás
+D) Súlyemelés
+
+297. Mely hormonok vesznek részt az energiaháztartás szabályozásában?
+A) Leptin
+B) Glukagon
+C) Aldoszteron
+D) Inzulin
+
+298. Mely szokások segíthetnek a testsúly megtartásában?
+A) Rendszeres étkezés
+B) Éjszakai nassolás
+C) Fizikai aktivitás
+D) Folyadékbevitel növelése
+
+299. Mely táplálkozási tényezők jellemzik az obesitás étrendi kezelését?
+A) Finomított szénhidrátok növelése
+B) Energia-megszorítás
+C) Rostbevitel növelése
+D) Zsírszegény étrend
+
+300. Mely szövődmények javulhatnak fogyás hatására?
+A) Inzulinérzékenység
+B) Vérszegénység
+C) Vérnyomás
+D) Lipidprofil
+
+301. Melyek a reflux betegség okai?
+A) Hasi típusú elhízás
+B) Idős életkor
+C) Kis mennyiségű esti étkezés
+D) Dohányzás
+E) Várandósság
+
+302. Mely vizsgáló módszerekkel tudjuk diagnosztizálni a reflux betegséget?
+A) pH metria
+B) Colonoscopia
+C) Bilitec
+D) Gastroscopia
+
+303. Melyek a reflux betegség szövődményei?
+A) Vérzés
+B) Barrett-epithelium
+C) Szűkület
+D) Nyelőcső divertikulum
+
+304. Melyek a krónikus gastritis leggyakoribb okai?
+A) Helicobacter pylori fertőzés
+B) Ételmérgezés
+C) Nem szteroid gyulladáscsökkentők
+
+305. Mely tünetek jellemzőek a nyombélfekélyre?
+A) Késői epigastriális fájdalom
+B) Étkezéstől független fájdalom
+C) Evésre szűnő fájdalom
+
+306. Hogyan terjedhet a Helicobacter pylori fertőzés?
+A) Csak emberről emberre
+B) Denevérről emberre
+C) Szájból szájba terjedéssel
+D) Fekális-orális terjedéssel
+
+307. Melyek a fekélybetegség leggyakoribb okai?
+A) Helicobacter pylori fertőzés
+B) Vérnyomáscsökkentő kezelés
+C) Salicilát származék kezelés
+D) Nem szteroid gyulladáscsökkentő kezelés
+
+308. Melyek a maldigestio leggyakoribb okai?
+A) Gyomor műtét utáni állapot
+B) Idült hasnyálmirigy-gyulladás
+C) Vastagbél műtét utáni állapot
+D) Vékonybél műtét utáni állapot
+
+309. Melyek a Crohn-betegség extraintestinalis tünetei?
+A) Arthritis
+B) Lábszárfekély
+C) Szemgyulladás (iritis, uveitis)
+D) Cholangitis
+
+310. Mely gyógyszereket alkalmazzák a Crohn-betegség kezelése során?
+A) Kortikoszteroidok
+B) 5-aminoszalicilsav
+C) Protonpumpa-gátlók
+D) Immunszupresszánsok
+
+311. Melyek a diverticulitis tünetei?
+A) Hasi fájdalom
+B) Gyulladásos labor eltérések
+C) Hőemelkedés
+D) Szurokfekete széklet
+
+312. Melyek a koleszterinkövesség kockázati tényezői?
+A) Nőknél gyakrabban fordul elő
+B) Férfiaknál gyakrabban fordul elő
+C) Túlsúly, elhízás
+D) Várandósság
+E) Koleszterindús étrend
+
+313. Melyek a cholelithiasis kockázati tényezői?
+A) Életkor
+B) Májbetegség
+C) Vérnyomáscsökkentő kezelés
+D) Mozgásszegény életmód
+
+314. Melyek a cholelithiasis lehetséges szövődményei?
+A) Pancreatitis
+B) Cholecystitis
+C) Cholecysta daganat
+D) Icterus
+
+315. Mi jellemző a pancreatitis acuta kezelésére?
+A) Rövid ideig tartó koplalás, majd parenterális táplálás
+B) Szükség esetén a gyomortartalom orrszondás leszívása
+C) Minden esetben intenzív osztályon történő kezelés
+D) Fájdalom esetén Dolargan (nem okoz sphincter Oddi görcsöt)
+E) Antibiotikum adása
+
+316. Mely hepatitis vírusok okozhatnak idült hepatitist?
+A) Hepatitis B
+B) Hepatitis A
+C) Hepatitis C
+D) Hepatitis E
+
+317. Melyik hepatitis vírus okozta fertőzés ellen van védőoltás?
+A) Hepatitis A
+B) Hepatitis B
+C) Hepatitis C
+D) Hepatitis D
+E) Hepatitis E
+
+318. Mi nem jellemző a hepatitis A fertőzésre?
+A) Orális-fekális úton terjed
+B) Fertőzött vér és tű, szexuális úton terjed
+C) Akut hepatitist okozhat
+D) Krónikus hepatitist okozhat
+
+319. Mi jellemző a hepatitis D fertőzésre?
+A) Csak akut hepatitist okoz
+B) Krónikus hepatitist is okoz
+C) Cseppfertőzéssel terjed
+D) Szexuális úton, fertőzött vér és tű útján terjed
+
+320. Mi jellemző a hepatitis C fertőzésre?
+A) Akut hepatitist okozhat
+B) Orális-fekális úton terjed
+C) Krónikus hepatitist okozhat
+D) Fertőzött vér és tű, szexuális úton terjed
+
+321. Mi jellemző a hepatitis E fertőzésre?
+A) Fertőzött vér és tű, szexuális úton terjed
+B) Akut hepatitist okozhat
+C) Krónikus hepatitist okoz
+D) Orális-fekális úton terjed
+
+322. Mely betegségek kísérője gyakran a nem alkoholos zsírmáj?
+A) Obesitas
+B) Pancreatitis
+C) Diabetes
+D) Hyperlipidaemia
+
+323. Melyek a májelégtelenség tünetei?
+A) Levertség, fáradékonyság, fogyás
+B) Férfi hypogonadismus, hereatrophia, gynecomastia
+C) Levertség, fáradékonyság, hízás
+D) Bőrtünetek: pl. spider naevus, erythema palmare
+
+324. Mi jellemző a dekompenzált májcirrhosis során a máj méregtelenítő funkciójának csökkenésére?
+A) Sárgaság alakul ki
+B) A vérben az ammónia felszaporodik, lassultság, zavartság, aluszékonyság (encephalopathia) alakul ki
+C) Nyelőcső-visszerek alakulnak ki

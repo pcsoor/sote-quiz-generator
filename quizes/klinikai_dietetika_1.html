@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Klinikai dietetika - 1</title>
+    <style>
+      :root {
+        --bg: #f7f7f5;
+        --card: #fff;
+        --text: #1f2328;
+        --muted: #6b7075;
+        --border: #e2e2de;
+        --accent: #0f766e;
+        --accent-soft: #e8f3f1;
+        --good: #11703a;
+        --good-bg: #e3f4e8;
+        --bad: #b3261e;
+        --bad-bg: #fce8e6;
+        --warn: #8a5a00;
+        --warn-bg: #fff1d6;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 720px;
+        padding: 32px 16px 56px;
+        font:
+          17px/1.6 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        color: var(--text);
+        background: var(--bg);
+      }
+      h1 {
+        margin: 0 0 20px;
+        font-size: 1.6rem;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+
+      /* Buttons */
+      button {
+        font: inherit;
+        font-weight: 600;
+        padding: 10px 22px;
+        color: #fff;
+        background: var(--accent);
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      button:hover {
+        opacity: 0.9;
+      }
+      button.secondary {
+        color: var(--accent);
+        background: var(--card);
+      }
+      button.link {
+        padding: 0;
+        font-weight: 500;
+        font-size: 0.9rem;
+        color: var(--muted);
+        background: none;
+        border: 0;
+        text-decoration: underline;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      /* Start screen */
+      .progress-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+      }
+      .meter {
+        height: 6px;
+        margin: 8px 0 24px;
+        background: var(--border);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .meter div {
+        height: 100%;
+        background: var(--good);
+      }
+      .field {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 0;
+        border-top: 1px solid var(--border);
+      }
+      .field input[type="number"] {
+        width: 90px;
+        padding: 6px 10px;
+        font: inherit;
+        text-align: right;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+      .field small {
+        display: block;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      .field input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--accent);
+      }
+
+      /* Quiz screen */
+      .quiz-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 0.85rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      #quitBtn {
+        margin-left: 14px;
+        font-size: 0.85rem;
+      }
+      .timer-bar {
+        height: 3px;
+        margin: 8px 0 20px;
+        background: var(--border);
+      }
+      .timer-bar div {
+        height: 100%;
+        width: 100%;
+        background: var(--accent);
+      }
+      .low #timerText {
+        color: var(--bad);
+      }
+      .low .timer-bar div {
+        background: var(--bad);
+      }
+      .label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .question {
+        margin: 2px 0 16px;
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .option:hover,
+      .option.selected {
+        border-color: var(--accent);
+      }
+      .option.selected {
+        background: var(--accent-soft);
+      }
+      .option input {
+        flex-shrink: 0;
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--accent);
+      }
+      .option .letter {
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .answered .option {
+        cursor: default;
+      }
+      .option.is-correct {
+        background: var(--good-bg);
+        border-color: var(--good);
+        color: var(--good);
+      }
+      .option.is-wrong {
+        background: var(--bad-bg);
+        border-color: var(--bad);
+        color: var(--bad);
+      }
+      .option.is-missed {
+        background: var(--warn-bg);
+        border-color: var(--warn);
+        color: var(--warn);
+      }
+      .feedback {
+        margin-top: 14px;
+        font-weight: 600;
+      }
+
+      /* Results */
+      .score {
+        text-align: center;
+        margin-bottom: 16px;
+      }
+      .ring {
+        position: relative;
+        width: 140px;
+        height: 140px;
+        margin: 0 auto 12px;
+      }
+      .ring svg {
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+      }
+      .ring circle {
+        fill: none;
+        stroke-width: 10;
+      }
+      .ring .track {
+        stroke: var(--border);
+      }
+      .ring .excellent {
+        stroke: var(--good);
+      }
+      .ring .good {
+        stroke: var(--accent);
+      }
+      .ring .needs-work {
+        stroke: var(--warn);
+      }
+      .ring-text {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .ring-text strong {
+        font-size: 1.6rem;
+      }
+      .score-message {
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+      .score .actions {
+        justify-content: center;
+      }
+
+      .review {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .review-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        font-weight: 600;
+      }
+      .badge {
+        flex-shrink: 0;
+        min-width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        color: #fff;
+        background: var(--bad);
+      }
+      .badge.correct {
+        background: var(--good);
+      }
+      .badge.partial {
+        background: var(--warn);
+      }
+      .section-title {
+        margin: 12px 0 4px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .line {
+        display: flex;
+        gap: 8px;
+        padding: 6px 10px;
+        margin-bottom: 4px;
+        border-radius: 6px;
+      }
+      .line b {
+        width: 1.2em;
+        flex-shrink: 0;
+        text-align: center;
+      }
+      .line.good {
+        background: var(--good-bg);
+        color: var(--good);
+      }
+      .line.bad {
+        background: var(--bad-bg);
+        color: var(--bad);
+      }
+      .line.warn {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Klinikai dietetika - 1</h1>
+
+    <!-- Start screen -->
+    <section id="startScreen" class="card">
+      <div class="progress-head">
+        <span id="progressText"></span>
+        <button id="resetBtn" class="link" type="button">
+          Haladás törlése
+        </button>
+      </div>
+      <div class="meter"><div id="progressBar"></div></div>
+
+      <form id="startForm">
+        <label class="field">
+          <span>Kérdések száma</span>
+          <input id="countInput" type="number" min="1" required />
+        </label>
+        <label class="field">
+          <span
+            >Időkorlát kérdésenként (mp)<small>0 = nincs időkorlát</small></span
+          >
+          <input id="timeInput" type="number" min="0" max="600" required />
+        </label>
+        <label class="field">
+          <span
+            >Válaszok keverése<small
+              >A válaszlehetőségek sorrendje minden alkalommal más</small
+            ></span
+          >
+          <input id="shuffleInput" type="checkbox" />
+        </label>
+        <label class="field">
+          <span
+            >Gyakorló mód<small
+              >A helyes válasz rögtön a kérdés után látszik</small
+            ></span
+          >
+          <input id="practiceInput" type="checkbox" />
+        </label>
+        <div class="actions"><button type="submit">Kezdés</button></div>
+      </form>
+    </section>
+
+    <!-- Question screen -->
+    <section id="quizScreen" class="card" hidden>
+      <div class="quiz-head">
+        <span id="counter"></span>
+        <span>
+          <span id="timerText"></span>
+          <button id="quitBtn" class="link" type="button">Újrakezdés</button>
+        </span>
+      </div>
+      <div class="timer-bar" id="timerBar"><div></div></div>
+      <div class="label" id="qLabel"></div>
+      <div class="question" id="qText"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback" hidden></div>
+      <div class="actions"><button id="mainBtn" type="button"></button></div>
+    </section>
+
+    <!-- Results screen -->
+    <section id="resultScreen" hidden>
+      <div class="card score" id="scoreCard"></div>
+      <div class="review" id="review"></div>
+    </section>
+
+    <script>
+      const STORAGE_KEY = "usedQuestions_klinikai_dietetika_1";
+      const RAW_QUESTIONS = [
+      {"type":"Egyetlen választás","question":"Mi a foetor ex ore leggyakoribb oka?","choices":["Fokozott nyálelválasztás","Xerostomia","Hyperaciditas","Reflux oesophagitis"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Melyik anyagcsere-betegségre jellemző az acetonos lehelet?","choices":["Coma hepaticum","Coma diabeticum","Uraemia","Addison-kór"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Melyik tényező NEM okoz refluxot?","choices":["Dohányzás","Fokozott LES-nyomás","Elhízás","Csokoládéfogyasztás"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Melyik tünet tartozik a reflux tipikus tünetei közé?","choices":["Láz","Hasmenés","Nyelészavar","Gyomorégés"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi a hiatus hernia leggyakoribb típusa?","choices":["Csuszamlásos (axiális)","Paraoesophagealis","Sérv nélküli reflux","Traumás"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"Melyik vizsgálat alkalmas a reflux objektív igazolására?","choices":["Hasi ultrahang","Vérvétel","pH-metria","Kolonoszkópia"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Mi a dietetikus szerepe reflux betegségben?","choices":["Zsíros étrend javaslata","Zsírszegény étrend és testsúlycsökkentés","Magas koffeintartalmú italok javaslata","Folyadékmegvonás"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Melyik gyógyszercsoport jellemző a reflux kezelésére?","choices":["Béta-blokkolók","ACE-gátlók","Protonpumpa-gátlók","Kalcium"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Melyik reflux szövődmény rákmegelőző állapot?","choices":["Ulcus","Achalasia","Polypus ventriculi","Barrett-oesophagus"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik baktérium játszik szerepet a krónikus gastritis B típusában?","choices":["Salmonella typhi","Helicobacter pylori","E. coli","Shigella"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Melyik gastritis típus autoimmun eredetű?","choices":["B típus","D típus","C típus","A típus"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik nem invazív módszer nem alkalmas egyértelműen a Helicobacter pylori fertőzés kimutatására?","choices":["Endoszkópos biopszia","Szerológia","Tenyésztés","Gyomorszonda"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Mi a fekélybetegség klasszikus mondása?","choices":["No acid, no ulcer","No bile, no ulcer","No stress, no ulcer","No enzyme, no ulcer"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"Melyik gyógyszercsoport növeli a fekélyképződés kockázatát?","choices":["Vitaminok","ACE-gátlók","NSAID-ok","Antibiotikumok"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Hol fordul elő leggyakrabban a nyombélfekély?","choices":["Kisgörbületnél","Nagygörbületnél","Elülső falon","Hátsó falon"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Melyik típusú vérzés jellemző a felső GI szakaszra?","choices":["Menorrhagia","Occult vérzés","Melaena","Hematochesia"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Mi a melaena jellemzője?","choices":["Piros vérzés","Fekete, szurokszéklet","Fehér széklet","Nyálkás széklet"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Melyik tünet utalhat gyomorrákra?","choices":["Puffadás","Láz","Fogyás","Hasmenés"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Melyik étkezési tényező növeli a gyomorrák kockázatát?","choices":["Füstölt, sózott ételek","Friss zöldségek","Magas C-vitamin-tartalom","Citrusfélék"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"Melyik vércsoporthoz kapcsolódik gyakrabban a gyomorrák?","choices":["B","0","AB","A"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik vérzéscsillapító módszer endoszkóposan alkalmazható?","choices":["Vértranszfúzió","Elektrokoaguláció","Katéteres embolizáció","Plazmaferezis"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Melyik laborparaméter maradhat kezdetben normális vérzés esetén?","choices":["Mindkettő (Hb, Htk)","Hemoglobin","Vércukor","Hematokrit"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"Mi a nyelőcsőgyulladás leggyakoribb oka?","choices":["Gyógyszer túladagolás","Idegentest","Candida","Reflux"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik tünet jellemző a dysphagiára?","choices":["Hányinger","Légszomj","Köhögés","Nyelési nehezítettség"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik betegségre jellemző a transmuralis gyulladás?","choices":["IBS","Colitis ulcerosa","Diverticulitis","Crohn-betegség"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik kórokozó mutatható ki leggyakrabban krónikus gastritis B típusában?","choices":["Salmonella","Campylobacter","Shigella","Helicobacter pylori"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"A Crohn-betegség leggyakrabban melyik bélszakaszt érinti?","choices":["Colon descendens","Terminális ileum","Rectum","Jejunum"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Melyik a colitis ulcerosa tipikus klinikai tünete?","choices":["Véres-nyákos hasmenés","Obstipatio","Dysphagia","Nem véres hasmenés"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"Melyik laborparaméter emelkedhet colitis ulcerosában?","choices":["CRP","Kreatinin","Lipáz","GGT"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"Melyik szövettani eltérés jellemző Crohn-betegségre?","choices":["Dysplasia","Kripta abscessus","Atrophia","Granuloma"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik tünet jellemző a malabsorptióra?","choices":["Vérzés","Székrekedés","Láz","Fogyás"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik teszt alkalmas a laktázhiány kimutatására?","choices":["Schilling-teszt","D-xilóz teszt","Triolein-teszt","H2-kilégzési teszt"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik vitamin hiánya okoz vérzékenységet malabsorptióban?","choices":["D-vitamin","E-vitamin","A-vitamin","K-vitamin"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik tünet jellemző coeliakiára?","choices":["Hematemesis","Dysuria","Dyspnoe","Steatorrhoea"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik a diverticulosis leggyakoribb lokalizációja?","choices":["Coecum","Rectum","Colon transversum","Sigma"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik a diverticulitis leggyakoribb tünete?","choices":["Véres hányás","Dysphagia","Obstipatio","Bal oldali alhasi fájdalom"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik rizikófaktor növeli a coloncarcinoma kockázatát?","choices":["Rostbevitel növelése","Zöldségekben gazdag étrend","5-ASA szedése","Zsír- és húsgazdag étrend"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik védőfaktor a coloncarcinoma ellen?","choices":["Elhízás","Alkohol","Magas húsbevitel","Rendszeres testmozgás"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik elváltozás malignizálódhat a leggyakrabban?","choices":["Fibroma","Hyperplasiás polyp","Gyulladásos polyp","Villosus adenoma"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik a colitis ulcerosa leggyakoribb lokalizációja?","choices":["Ileum","Jejunum","Coecum","Rectum"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik extraintestinalis tünet fordulhat elő Crohn-betegségben?","choices":["Alopecia","Dermatitis herpetiformis","Uveitis","Nefritisz"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Melyik gyógyszercsoport használható colitis ulcerosában?","choices":["Protonpumpa-gátlók","ACE-gátlók","NSAID-ok","5-ASA"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik betegségre jellemző a „biciklibelső” röntgenkép?","choices":["Diverticulosis","Colitis ulcerosa","IBS","Crohn-betegség"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik jellemző IBS-re (irritábilis bél szindrómára)?","choices":["Véres hasmenés","Éjszakai panaszok","Láz","Hasfájás, puffadás, váltakozó széklet"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik vizsgálat alkalmas a colon polyp kimutatására?","choices":["CT mellkas","Hasi ultrahang","Endosonographia","Colonoscopia"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik gyógyszerkombináció jellemző Crohn-betegség kezelésére?","choices":["NSAID + antibiotikum","5-ASA + szteroid + immunszuppresszív szer","Protonpumpa-gátló + antacidum","C-vitamin + probiotikum"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Melyik szövődmény fordulhat elő colitis ulcerosában?","choices":["Ileus","Diverticulum perforáció","Pancreatitis","Toxicus megacolon"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik vírus okoz leggyakrabban krónikus májgyulladást?","choices":["HAV","HEV","Epstein–Barr vírus","HCV"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző az alkoholos májbetegségre?","choices":["Gyorsan gyógyuló elváltozás","Fertőző betegség","Fokozott zsírbevitel okozza","Steatosis, hepatitis és cirrhosis is alakulhat"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi a májcirrhosis egyik jellegzetes szövődménye?","choices":["Hyperthyreosis","Diabetes insipidus","Hypothyreosis","Ascites"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik tünet utal portalis hypertensiora?","choices":["Leukocytosis","Tachycardia","Oesophagus varix","Hypotonia"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Melyik laborérték jellemzően emelkedett májkárosodásban?","choices":["Karbamid","Kreatinin","Amiláz","GOT (AST)"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik vitamin raktározása történik a májban?","choices":["C-vitamin","B1-vitamin","K2-vitamin","A-vitamin"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik étrendi tényező előnyös zsírmáj esetén?","choices":["Alkohol rendszeres fogyasztása","Koffein megvonása","Magas zsírbevitel","Energia- és zsírbevitel mérséklése, súlycsökkentés"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik jellemző a vírusos hepatitis A-ra?","choices":["Fekális–orális úton terjed","Vérrel terjed","Krónikussá válhat","Nincs védőoltás"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"Melyik tünet NEM jellemző a májcirrhosisra?","choices":["Ascites","Sárgaság","Póknaevus","Polyuria"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik diétás elv fontos májcirrhosisban?","choices":["Magas fehérjetartalmú étrend minden esetben","Fehérje teljes elhagyása","Korlátlan sóbevitel","Alkoholfogyasztás teljes kerülése"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi a máj encephalopathia fő kóroki tényezője?","choices":["Hyperkalaemia","Hypoglykaemia","Oxigénhiány","Ammóniaszint emelkedés"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik fehérje szintje csökken májcirrhosisban?","choices":["Ferritin","Myoglobin","Fibrinogén","Albumin"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik tünet jellemző akut hepatitisre?","choices":["Hypertonia","Hidegrázás","Székrekedés","Fáradékonyság és icterus"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik vírus ellen van védőoltás?","choices":["HEV","HDV","HCV","HBV"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző a nem alkoholos zsírmájra (NAFLD)?","choices":["Alkohol fogyasztása okozza","Inzulinrezisztencia és elhízás áll a hátterében","Akut betegség","Nem gyógyítható"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Melyik vizsgálat a legpontosabb ismeretlen eredetű májcirrhosis igazolására?","choices":["Laborvizsgálat","Hasi ultrahang","Fibroscan önmagában","Májbiopszia"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik gyógyszer okozhat hepatotoxicitást?","choices":["C-vitamin","Antacidum","Penicillin","Paracetamol nagy dózisban"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik étrendi javaslat helyes májencephalopathiában?","choices":["Magas fehérjetartalmú étrend","Mérsékelt fehérjepótlás növényi forrásból","Alkohol fogyasztása","Magas nátriumbevitel"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Melyik laborparaméter utal cholestasisra?","choices":["GPT","GOT","Kreatinin","Alkalikus foszfatáz (ALP)"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző a májcirrhosisban szenvedő betegek energiaszükségletére?","choices":["Jelentősen csökkent","Csak a fehérjebevitel számít","Nincs változás","Mérsékelten emelt a katabolizmus miatt"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik tünet NEM jellemző akut hepatitisre?","choices":["Hőemelkedés","Fáradékonyság","Hányinger","Véres széklet"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik táplálkozási hiba súlyosbíthatja a májencephalopathiát?","choices":["Rostfogyasztás","Vitaminpótlás","Koffeinbevitel","Túlzott állati fehérjebevitel"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik vitamin pótlása javasolt elsősorban az alkoholos májbetegségben?","choices":["D-vitamin","C-vitamin","B12-vitamin","B1-vitamin (tiamin)"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző az ascites diétás kezelésére?","choices":["Folyadékbevitel növelése","Rostmegszorítás","Nátriumbevitel korlátozása","Magas fehérjebevitel"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Melyik állítás helyes krónikus hepatitis esetén?","choices":["Csak diétával kezelhető","Minden eset gyógyíthatatlan","Csak sebészi megoldás jön szóba","Oki, antivirális kezelés lehetséges"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi az epe fő feladata az emésztésben?","choices":["Fehérjék bontása","Szénhidrátok lebontása","Víz felszívása","Zsírok emulgeálása"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Hol termelődik az epe?","choices":["Epehólyagban","Hasnyálmirigyben","Gyomorban","Májban"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik szerv tárolja az epét?","choices":["Hasnyálmirigy","Patkóbél","Máj","Epehólyag"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi okozza leggyakrabban az epekőbetegséget?","choices":["Vírusfertőzés","Vashiány","Kalciumhiány","Koleszterin-felhalmozódás"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik tünet jellemző leginkább az epehólyaggyulladásra?","choices":["Vérnyomásesés","Orrvérzés","Láz és hidegrázás","Jobb bordaív alatti görcsös fájdalom"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi váltja ki az epehólyag-összehúzódást?","choices":["Adrenalin","Inzulin","Gasztrin","Kolecisztokinin (CCK)"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik állapot jellemző epeút-elzáródásra?","choices":["Hypotonia","Hypoglykaemia","Cyanosis","Sárgaság (icterus)"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző a zsírszegény diétára epebetegek esetén?","choices":["Teljes zsírmegvonás","Magas koleszterinbevitel","Csak állati zsiradék fogyasztható","Zsírfogyasztás mérséklése, főként növényi eredetű zsiradékokkal"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mely ételek kerülendők epekő esetén?","choices":["Zsírszegény tej","Párolt zöldség","Tejszínhab, csokoládé, sült tésztafélék","Füstölt, zsíros húsok"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Melyik hormon serkenti az epe ürülését?","choices":["Inzulin","Gasztrin","Glukagon","Kolecisztokinin (CCK)"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik állapot hajlamosít epekőképződésre?","choices":["Rendszeres testmozgás","Alacsony zsírtartalmú étrend","Alacsony kalciumbevitel","Elhízás"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Milyen következménye lehet az epeelfolyás akadályának?","choices":["Székrekedés","Fokozott epeváladékozás","Emésztőenzim-túlműködés","Zsírszéklet (steatorrhoea)"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző az epehólyag-gyulladás (cholecystitis) étrendi kezelésére?","choices":["Rostszegény, fehérjedús étrend","Alkohol fogyasztása megengedett","Éhezés 2 hétig","Zsírszegény, könnyű, gyakori kis étkezések"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik ételkészítési mód ajánlott epebetegeknek?","choices":["Bő zsiradékban sütés","Grillezés magas hőmérsékleten","Rántás","Párolás, főzés, sütőzacskós sütés"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző az epeutak elzáródásakor a széklet színére?","choices":["Fekete","Zöldes","Normál barna","Világos, agyagszínű"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mely tápanyag felszívódása csökken epehiányban?","choices":["Szénhidrát","C-vitamin","Fehérje","Zsírban oldódó vitaminok (A, D, E, K)"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik tünet utalhat leginkább epehólyag-gyulladásra?","choices":["Hypotonia","Hátfájdalom","Hasi puffadás és hasmenés","Jobb bordaív alatti fájdalom, láz"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző a posztoperatív epebetegek étrendjére?","choices":["Teljes zsírtartalmú étrend","Magas fehérjetartalmú diéta az első napoktól","Magas rostbevitel azonnal","Fokozatos étrendi visszaépítés, kis mennyiségű, zsírszegény ételek"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző az epe pangására (cholestasis)?","choices":["Zsírfelszívódási zavar","Magas vizelet pH","Fokozott epeelválasztás","Sárgaság"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"Melyik enzim szintje nő epeúti elzáródás esetén?","choices":["Laktát-dehidrogenáz","Húgysav","Kreatinin","Alkalikus foszfatáz (ALP)"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik jellemző epebetegek energiaellátására?","choices":["Fehérje teljes elhagyása","Csak szénhidrátot tartalmazhat","Energia-megszorítás minden esetben","Normál energiatartalmú, zsírszegény étrend"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mely vitamin felszívódása károsodik cholestasis esetén?","choices":["C-vitamin","B-komplex","Folsav","A-, D-, E-, K-vitamin"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mely étkezési elv fontos epehólyag-eltávolítás után?","choices":["Bőséges, zsíros főétkezések","Csak növényi zsiradék fogyasztható","Csak folyadékfogyasztás","Kis mennyiségű, gyakori étkezések"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző az epehólyag-gyulladás kórélettanára?","choices":["Koleszterinhiány","Savhiány","Vírusos fertőzés","Baktériumok feljutása az epeutakba"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mely tényezők hajlamosítanak epekőképződésre?","choices":["Fokozott folyadékbevitel","Alacsony vérnyomás","Alacsony zsírtartalmú étrend","Elhízás"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Hol termelődik az inzulin?","choices":["Gyomorban","Májban","Epehólyagban","Hasnyálmirigy Langerhans-szigeteiben"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi a pancreas exokrin funkciója?","choices":["Vércukorszint szabályozása","Glukagon elválasztása","Inzulin kiválasztása","Emésztőenzimek termelése"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik enzim bontja a zsírokat a pancreas váladékában?","choices":["Maltáz","Tripszin","Ghrelin","Lipáz"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi az akut pancreatitis egyik leggyakoribb oka?","choices":["Vashiány","Cukorbetegség","Vírusfertőzés","Epekövesség"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző az akut pancreatitisre?","choices":["Krónikus emésztési zavar","Lassú tünetkialakulás","Hypoglykaemia","Heveny hasi fájdalom és emelkedett szérum amiláz"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik laborérték emelkedik akut pancreatitisben?","choices":["Hemoglobin","Húgysav","Kreatinin","Amiláz"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik provokálhat pancreatitist?","choices":["Rostszegény étrend","C-vitamin túladagolás","Fehérjehiány","Alkohol"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik diétás elv jellemző krónikus pancreatitisre?","choices":["Rostszegény étrend","Magas zsírtartalmú étrend","Magas koleszterinbevitel","Zsírszegény étrend, gyakori kis étkezésekkel"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mely tünet jellemző a krónikus pancreatitisre?","choices":["Tachycardia","Fokozott étvágy","Fülzúgás","Zsírszéklet (steatorrhoea)"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik enzim bontja a fehérjéket a hasnyálmirigy-nedvben?","choices":["Laktáz","Lipáz","Maltáz","Tripszin"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mely vitamin hiánya alakulhat ki pancreas-elégtelenségben?","choices":["C-vitamin","B12-vitamin","Folsav","A-, D-, E-, K-vitamin"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik hormon csökkenti a vércukorszintet?","choices":["Adrenalin","Glukagon","Szomatosztatin","Inzulin"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik hormon emeli a vércukorszintet?","choices":["Inzulin","Gasztrin","Szekretin","Glukagon"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző a pancreatogén diabetesre?","choices":["Cukor túladagolás","Fokozott inzulinelválasztás","Hyperkoleszterinémia","Inzulinhiány"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi a pancreas exokrin váladékának szerepe?","choices":["Vérnyomás szabályozása","Hormontermelés","A szénhidrátok tárolása","Az emésztés segítése"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mely tünetek jellemzőek pancreatitisre?","choices":["Szédülés, aluszékonyság","Hasmenés, véres széklet","Orrvérzés, fejfájás","Hasi fájdalom, hányás, emelkedett amiláz"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Milyen diéta javasolt akut pancreatitis után?","choices":["Alkohol fogyasztása mérsékelten megengedett","Magas rosttartalmú étrend","Teljes fehérjementes diéta","Zsírszegény, kímélő étrend, fokozatos visszaépítéssel"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mely tápanyag felszívódása károsodik pancreas-elégtelenségben?","choices":["Szénhidrát","C-vitamin","Fehérje","Zsír"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző a pancreatitis diagnózisára?","choices":["Magas kreatinin","Csökkent bilirubin","Alacsony amiláz és lipáz","Emelkedett amiláz és lipáz"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik állapot fokozza a pancreatitis kockázatát?","choices":["Rostban gazdag étrend","Fokozott folyadékbevitel","Alkoholizmus","Epekövesség"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Mely ételek kerülendők pancreas-betegség esetén?","choices":["Burgonyapüré","Párolt zöldség","Alkohol","Zsíros, fűszeres ételek"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Melyik tünet utal pancreas-insufficienciára?","choices":["Sápadtság","Fejfájás","Orrvérzés","Zsírszéklet"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik hormon gátolja az inzulin és glukagon elválasztását?","choices":["Gasztrin","Kolecisztokinin","Szekretin","Szomatosztatin"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mely diétás ajánlás jellemző krónikus pancreatitisre?","choices":["Magas zsírtartalmú étrend","Csak fehérjében gazdag diéta","Éhezés","Kis mennyiségű, gyakori, zsírszegény étkezések"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik kerülendő a pancreas-betegek étrendjében?","choices":["Főtt rizs","Főtt burgonya","Párolt hal","Alkohol"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik testtömegindex (BMI) értéknél beszélünk elhízásról?","choices":["27 kg/m²","25 kg/m²","35 kg/m²","30 kg/m²"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik hormon csökkenti az étvágyat?","choices":["Ghrelin","Kortizol","Adrenalin","Leptin"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik szerv termeli az inzulint?","choices":["Vese","Gyomor","Máj","Hasnyálmirigy"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik tényező nem hajlamosít az elhízásra?","choices":["Magas fizikai aktivitás","Genetikai hajlam","Hormonális zavarok","Magas kalóriabevitel"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"Melyik szövődmény nem jellemző az elhízásra?","choices":["2-es típusú diabetes","Magas vérnyomás","Szív-érrendszeri betegség","Vérszegénység"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik makrotápanyag túlzott bevitele leggyakrabban vezet elhízáshoz?","choices":["Rost","Fehérje","Víz","Zsír"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik hormon fokozza az étvágyat?","choices":["Leptin","Inzulin","Szekretin","Ghrelin"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Az energiaegyensúly fenntartásához szükséges, hogy:","choices":["A bevitt energia mindig alacsonyabb legyen","Csak a zsírbevitelt csökkentsük","A bevitt energia meghaladja a felhasználtat","A bevitt és a felhasznált energia megegyezzen"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik diétás elv jellemző az elhízás étrendi kezelésére?","choices":["Magas zsírtartalmú étrend","Alkohol rendszeres fogyasztása","Kis adagok, gyakori étkezések","Egyszeri nagy étkezések"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Melyik állapot nem társul gyakran elhízással?","choices":["2-es típusú diabetes","Diszlipidémia","Vashiányos anaemia","Magas vérnyomás"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Melyik módszer a legpontosabb a testösszetétel mérésére?","choices":["Bioimpedancia","Bőrredőmérés","BMI számítás","DEXA-vizsgálat"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Az elhízás kezelésekor a napi energia-bevitel csökkentése általában:","choices":["250 kcal","1500 kcal","500–1000 kcal","200 kcal"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Melyik tápanyag segíti legjobban a jóllakottság érzését?","choices":["Alkohol","Szénhidrát","Zsír","Fehérje"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"A viszcerális zsírszövet jellemzője:","choices":["Csak nőknél fordul elő","Főként a bőr alatt helyezkedik el","Nem befolyásolja a hormonháztartást","Hormonálisan aktív és anyagcsere-rizikót növel"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"A leptinrezisztencia következménye:","choices":["Csökkenő étvágy","Hipoglikémia","Fokozott energiafelhasználás","Fokozott éhségérzet és súlygyarapodás"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik étrendi tényező előnyös az elhízás megelőzésében?","choices":["Cukros italok","Magas zsírtartalmú ételek","Finomított szénhidrátok fogyasztása","Rostban gazdag étrend"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik fizikai aktivitás ajánlott elhízott személynek kezdetben?","choices":["Sprint","Súlyemelés","Nincs szükség mozgásra","Mérsékelt intenzitású séta vagy úszás"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik energiafelhasználási tényező változik a leginkább diéta hatására?","choices":["Légzési hányados","Testhőmérséklet","Alapanyagcsere","Táplálék indukálta termogenezis"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"A viszcerális zsír felhalmozódása leginkább összefügg:","choices":["Genetikai tényezőkkel","Inzulinrezisztenciával","Magas fehérjebevitellel","Folyadékbevitellel"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Melyik gyógyszer nem javasolt obesitasban?","choices":["Orlistát","GLP-1 RA","Kortikoszteroidok","Metformin"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Az elhízás sebészi kezelése mérlegelhető, ha a BMI:","choices":["25 felett","30 felett","28 felett","40 felett vagy 35 felett társbetegséggel"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik állítás igaz az alapanyagcserére?","choices":["Étkezés után csökken","Nőknél magasabb, mint férfiaknál","Az életkor növekedésével fokozódik","Izomtömeg növekedésével nő"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik diétás típus tartalmaz kevés szénhidrátot?","choices":["Mediterrán étrend","Vegetáriánus étrend","DASH-diéta","Ketogén étrend"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik pszichológiai tényező segítheti a fogyást?","choices":["Túlzott önkritika","Depresszió","Elkerülő magatartás","Motiváció és viselkedésváltoztatás"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Az obesitas fokozott kockázatot jelent:","choices":["Vérszegénységre","Csontritkulásra","Hypothyreosisra","Szív-érrendszeri betegségekre"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik tényező növeli az energiafelhasználást?","choices":["Magas zsírtartalmú étrend","Ülő életmód","Alváshiány","Izomtömeg növelése"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"A gyermekkorban kialakuló elhízás jellemzője:","choices":["Csak fiúknál fordul elő","Nem okoz anyagcserezavart","Könnyen visszafordítható","Felnőttkorban is megmaradhat"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik hormon csökkenti a vércukorszintet és segíti a tápanyag-raktározást?","choices":["Glukagon","Adrenalin","Kortizol","Inzulin"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Az elhízás során fokozottan termelődik:","choices":["Tiroxin","Antitestek","Adrenalin","Gyulladásos citokinek (pl. TNF-α, IL-6)"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik életmódbeli tényező elengedhetetlen a hosszú távú fogyáshoz?","choices":["Csak fehérjediéta","Koplalás","Gyógyszeres kezelés","Tartós életmódváltás és fizikai aktivitás"],"answer":["D"]},
+      {"type":"Többszörös választás","question":"Melyek a reflux betegség típusos tünetei?","choices":["Odynophagia","Böfögés, nyáladzás","Gyomorégés (heartburn)","Regurgitáció"],"answer":["C","D"]},
+      {"type":"Többszörös választás","question":"Mely gyógyszereket alkalmazzák a reflux betegség kezelése során?","choices":["Protonpumpagátlók","Prokinetikus szerek","Kalciumcsatorna-blokkolók","H₂-receptor antagonisták"],"answer":["A","B","D"]},
+      {"type":"Egyetlen választás","question":"Mely tünetek jellemzőek a gyomorfekélyre?","choices":["Étkezéstől független fájdalom","Nincs panasz","Étkezést követő fájdalom"],"answer":["C"]},
+      {"type":"Többszörös választás","question":"Mely tünetek jellemzőek a nem szteroid gyulladáscsökkentők által okozott fekélybetegségre?","choices":["Késői epigastriális fájdalom","Tünetmentes betegnél az első tünet a gyomorból eredő vérhányás lehet","Korai epigastriális diszkomfort"],"answer":["A","B"]},
+      {"type":"Többszörös választás","question":"Melyek a Helicobacter pylori fertőzés kimutatására alkalmas módszerek?","choices":["Invazív módszerek: tenyésztés és szövettani vizsgálat","Nem invazív módszerek: ureum kilégzési teszt és szerológia","Invazív módszerek: szerológia, nem invazív: tenyésztés"],"answer":["A","B"]},
+      {"type":"Többszörös választás","question":"Melyek a maldigestio és malabsorptio tünetei?","choices":["Krónikus diarrhoea/steatorrhoea","Fogyás","A táplálék felszívódás elégtelensége hiányszindrómákhoz vezet"],"answer":["A","B","C"]},
+      {"type":"Egyetlen választás","question":"Melyik a malabsorptio leggyakoribb oka?","choices":["Vastagbél műtét utáni állapot","Gyomor műtét utáni állapot","Vékonybél műtét utáni állapot","Idült hasnyálmirigy-gyulladás"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző a Crohn-betegségre?","choices":["Az egész gastrointestinalis tractust érinti, de leggyakrabban a terminális ileumot és a proximalis colont, szegmentálisan, a mély bélfalrétegekig","Csak a colon distalis szakaszát érinti","Felszínes, folyamatos vastagbélgyulladás","A gyulladás kizárólag a nyálkahártyára korlátozódik"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző a Colitis ulcerosa betegségre?","choices":["Az egész gastrointestinalis tractus, de leggyakrabban a terminális ileumra és a proximalis colonra lokalizálódó, szegmentális jellegű, a mély bélfal rétegeket is érintő gyulladása","Krónikus, fokozatosan felfelé terjedő folyamatos vastagbélgyulladás a felületes nyálkahártyarétegek fekélyesedésével"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Melyik betegségre jellemzőek az extraintestinális tünetek?","choices":["Colitis ulcerosa","M. Crohn"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"Melyik betegségnél fordulhat elő a toxicus megacolon?","choices":["Crohn-betegség","Colitis ulcerosa"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Melyik betegségre jellemző a bélben kialakuló fistula, illetve stenosis?","choices":["Crohn-betegség","Colitis ulcerosa"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"A colitis ulcerosa betegség hajlamosít-e vastagbél rosszindulatú daganatára?","choices":["Nem","Igen"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Melyik betegségre jellemző inkább a véres, nyákos hasmenés?","choices":["Colitis ulcerosa","Crohn-betegség"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"Melyek a cholecystitis tünetei?","choices":["Láz","Jobb bordaív alatti hasi fájdalom","Hányinger, hányás","Mind"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik nem az akut pancreatitis kialakulásának oka?","choices":["Hypertrigliceridaemia","Alkohol abúzus","Helicobacter pylori fertőzés","Cholelithiasis"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Melyek az akut pancreatitis tünetei?","choices":["Hasi fájdalom","Hányinger, hányás","Láz","Mind"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik nem az akut pancreatitis szövődménye?","choices":["Abscessus","Pseudocysta","Krónikus pancreatitis","Cholelithiasis"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi a krónikus pancreatitis leggyakoribb oka?","choices":["Cysticus fibrosis","Cholelithiasis","Alkoholizmus"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Melyek a krónikus pancreatitis jellemzői?","choices":["Tartós hasi fájdalom","Inzulinfüggő diabetes kialakulása","Steatorrhoea","Étvágytalanság","Mind"],"answer":["E"]},
+      {"type":"Egyetlen választás","question":"Mi a steatorrhoea?","choices":["Az elfogyasztott zsír emésztetlen formában történő ürítése a széklettel a pancreas endocrin elégtelensége esetében","Az elfogyasztott zsír emésztetlen formában történő ürítése a széklettel a pancreas exocrin elégtelensége esetében"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Melyik nem a krónikus pancreatitis szövődménye?","choices":["Maldigestio","Pseudocysta","Cholelithiasis","Pancreas carcinoma"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Mi nem jellemző a krónikus pancreatitis kezelésére?","choices":["Alkohol absztinencia","Zsírdús étrend","Normál zsírtartalmú étrend","Hasnyálmirigy kivonat szedése"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Mi a hepatitis leggyakoribb oka Magyarországon?","choices":["Gyógyszer","Kábítószerek","Alkoholizmus","Vírus"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Melyik krónikus hepatitist okozó vírusfertőzés gyógyítható?","choices":["Hepatitis C","Hepatitis B","Hepatitis D"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"Mi nem jellemző a hepatitis B fertőzésre?","choices":["Orális–fekális úton terjed","Fertőzött vér és tű, szexuális úton terjed","Krónikus hepatitist okozhat","Akut hepatitist okozhat"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző a hepatitis D fertőzésre?","choices":["Csak akkor okoz hepatitist, ha a betegnek hepatitis B fertőzése is van","Csak akkor okoz hepatitist, ha a betegnek hepatitis E fertőzése is van","Csak akkor okoz hepatitist, ha a betegnek hepatitis C fertőzése is van"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"Melyek nem az akut hepatitis tünetei?","choices":["Sárgaság","Májenzimek emelkedése","Láz","Tüdőgyulladás"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző a krónikus hepatitisre?","choices":["Idült hepatitis akkor állapítható meg, amikor a máj gyulladása és az arra utaló májsejt elhalás 2 hónapon túl kimutatható.","Idült hepatitis akkor állapítható meg, amikor a máj gyulladása és az arra utaló májsejt elhalás 6 hónapon túl kimutatható."],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Mely vírusok jelentenek kockázatot a májrák kialakulásával kapcsolatban?","choices":["Hepatitis-C és A vírusok","Hepatitis-C és E vírusok","Hepatitis-C és B vírusok"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Mi elsősorban a nem alkoholos zsírmáj kezelése?","choices":["protonpumpagátló","antibiotikum","testsúly növelése","testsúly csökkentése"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző a májcirrhosisra?","choices":["A májcirrhosis a vírusok által okozott idült májbetegségek végstádiuma, amelyre jellemző a májsejtek, májlebenykék pusztulása, regenerációs göbök kialakulása, a máj kötőszövetes átépülése","A májcirrhosis különböző eredetű idült májbetegségek végstádiuma, amelyre jellemző a májsejtek, májlebenykék pusztulása, regenerációs göbök kialakulása, a máj kötőszövetes átépülése"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Mi a májcirrhosis leggyakoribb oka?","choices":["vírusok","gyógyszerek","alkoholizmus"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Mi jellemző a dekompenzált májcirrhosisra?","choices":["A májcirrhosis dekompenzációjáról akkor beszélünk, amikor májelégtelenség és/vagy a portális nyomásfokozódás miatt szövődmények nem jelentkeznek.","A májcirrhosis dekompenzációjáról akkor beszélünk, amikor májelégtelenség és/vagy a portális nyomásfokozódás miatt szövődmények jelentkeznek."],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Mi nem jellemző a dekompenzált májcirrhosis során kialakuló portális nyomásfokozódásra?","choices":["a vérben az ammonia felszaporodik, lassultság, zavartság, aluszékonyság (encephalopathia) alakul ki","ascites alakul ki","nyelőcső visszerek alakulnak ki"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Mi nem jellemző a májcirrhosis kezelésére?","choices":["alkohol absztinencia","ascites csökkentése (pl. vízhajtó)","A hosszú szénláncú aminosavak infúziója csökkenti az encephalopathiát."],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Milyen anyagcserezavar kíséri a májcirrhosist?","choices":["fehérje-anyagcserezavar","szénhidrát-anyagcserezavar","lipid-anyagcserezavar","mind"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Mely vitaminok pótlása a legfontosabb májcirrhosis esetében?","choices":["vízben oldódó vitaminok","zsírban oldódó vitaminok"],"answer":["B"]}
+    ];
+
+      const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const $ = (id) => document.getElementById(id);
+
+      // ---------- Storage (fails silently where localStorage is blocked) ----------
+
+      const store = {
+        get(key, fallback) {
+          try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+        },
+        set(key, value) {
+          try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+        },
+      };
+
+      // ---------- Questions ----------
+
+      // A short fingerprint of the question, so saved progress survives edits to other questions
+      function fingerprint(text) {
+        let h = 5381;
+        for (const ch of text) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0;
+        return h.toString(36);
+      }
+
+      // Accepts { type, question, choices, answer } and the older
+      // { question: "<b>Type</b><br> Text", choices: ["A – ..."], answer: ["A"] }
+      function normalize(raw) {
+        let label = raw.type || "";
+        let text = raw.question;
+        const legacy = text.match(/^\s*<b>(.*?)<\/b>\s*(?:<br\s*\/?>)?\s*([\s\S]*)$/);
+        if (legacy) [label, text] = [label || legacy[1], legacy[2]];
+
+        const answers = new Set(raw.answer);
+        const options = raw.choices.map((choice, i) => {
+          const prefixed = choice.match(/^([A-Z])\s*[–-]\s*([\s\S]*)$/);
+          const key = prefixed ? prefixed[1] : LETTERS[i];
+          const optionText = prefixed ? prefixed[2] : choice;
+          return { text: optionText, correct: answers.has(key) || answers.has(choice) || answers.has(optionText) };
+        });
+
+        const texts = options.map((o) => o.text);
+        return {
+          id: fingerprint(label + text + texts.join("|")),
+          label,
+          text,
+          options,
+          trueFalse: texts.length === 2 && texts.includes("Igaz") && texts.includes("Hamis"),
+        };
+      }
+
+      const questions = RAW_QUESTIONS.map(normalize);
+
+      function shuffle(list) {
+        const a = [...list];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      // ---------- State ----------
+
+      const SETTINGS_KEY = STORAGE_KEY + "_settings";
+      const settings = Object.assign(
+        { count: 20, time: 60, shuffle: false, practice: false },
+        store.get(SETTINGS_KEY, {})
+      );
+      // Only string ids count; older pages stored question indexes
+      const mastered = new Set(store.get(STORAGE_KEY, []).filter((id) => typeof id === "string"));
+      const saveMastered = () => store.set(STORAGE_KEY, [...mastered]);
+
+      let round = null;   // { items: [{ q, options, picked, status }], index }
+      let timer = null;
+      let timeLeft = 0;
+
+      function show(screen) {
+        for (const id of ["startScreen", "quizScreen", "resultScreen"]) $(id).hidden = id !== screen;
+        window.scrollTo(0, 0);
+      }
+
+      // ---------- Start screen ----------
+
+      function renderStart() {
+        const known = questions.filter((q) => mastered.has(q.id)).length;
+        $("progressText").textContent = `${known} / ${questions.length} kérdés elsajátítva`;
+        $("progressBar").style.width = `${(known / questions.length) * 100}%`;
+        $("resetBtn").hidden = known === 0;
+        $("resetBtn").textContent = "Haladás törlése";
+        stopTimer();
+
+        $("countInput").max = questions.length;
+        $("countInput").value = Math.min(settings.count, questions.length);
+        $("timeInput").value = settings.time;
+        $("shuffleInput").checked = settings.shuffle;
+        $("practiceInput").checked = settings.practice;
+        show("startScreen");
+      }
+
+      // Buttons that need a second click, so they can't be triggered by accident
+      const CONFIRM = "Biztosan? Kattints újra";
+      function confirmTwice(button, label, action) {
+        button.textContent = label;
+        button.onclick = () => {
+          if (button.textContent !== CONFIRM) button.textContent = CONFIRM;
+          else action();
+        };
+      }
+
+      confirmTwice($("resetBtn"), "Haladás törlése", () => {
+        mastered.clear();
+        saveMastered();
+        renderStart();
+      });
+
+      $("startForm").onsubmit = (event) => {
+        event.preventDefault();
+        settings.count = Math.max(1, Math.min(questions.length, parseInt($("countInput").value) || 20));
+        settings.time = Math.max(0, Math.min(600, parseInt($("timeInput").value) || 0));
+        settings.shuffle = $("shuffleInput").checked;
+        settings.practice = $("practiceInput").checked;
+        store.set(SETTINGS_KEY, settings);
+
+        // Questions not yet mastered come first
+        const fresh = shuffle(questions.filter((q) => !mastered.has(q.id)));
+        const known = shuffle(questions.filter((q) => mastered.has(q.id)));
+        startRound([...fresh, ...known].slice(0, settings.count));
+      };
+
+      // ---------- Quiz ----------
+
+      function startRound(list) {
+        round = {
+          index: 0,
+          items: list.map((q) => ({
+            q,
+            options: settings.shuffle && !q.trueFalse ? shuffle(q.options) : q.options,
+            picked: new Set(),
+            status: null,
+          })),
+        };
+        show("quizScreen");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const item = round.items[round.index];
+        $("counter").textContent = `${round.index + 1} / ${round.items.length}`;
+        $("qLabel").textContent = item.q.label;
+        $("qText").textContent = item.q.text;
+        $("feedback").hidden = true;
+        $("options").classList.remove("answered");
+        $("options").replaceChildren(
+          ...item.options.map((option, i) => {
+            const row = document.createElement("label");
+            row.className = "option";
+            const box = document.createElement("input");
+            box.type = "checkbox";
+            box.onchange = () => {
+              box.checked ? item.picked.add(option) : item.picked.delete(option);
+              row.classList.toggle("selected", box.checked);
+            };
+            row.append(box);
+            if (!item.q.trueFalse) {
+              const letter = document.createElement("span");
+              letter.className = "letter";
+              letter.textContent = LETTERS[i];
+              row.append(letter);
+            }
+            const text = document.createElement("span");
+            text.textContent = option.text;
+            row.append(text);
+            option.row = row;
+            return row;
+          })
+        );
+        $("quitBtn").textContent = "Újrakezdés";
+        $("mainBtn").textContent = "Válasz beküldése";
+        $("mainBtn").onclick = () => submit(false);
+        startTimer();
+      }
+
+      function submit(timedOut) {
+        stopTimer();
+        const item = round.items[round.index];
+        const correct = item.options.filter((o) => o.correct);
+        const hits = correct.filter((o) => item.picked.has(o)).length;
+        const allRight = hits === correct.length && item.picked.size === correct.length;
+
+        if (timedOut) item.status = "timeout";
+        else if (allRight) item.status = "correct";
+        else if (hits > 0) item.status = "partial";
+        else item.status = "wrong";
+
+        if (item.status === "correct") {
+          mastered.add(item.q.id);
+          saveMastered();
+        }
+
+        if (settings.practice) showFeedback(item);
+        else next();
+      }
+
+      function showFeedback(item) {
+        $("options").classList.add("answered");
+        for (const option of item.options) {
+          const picked = item.picked.has(option);
+          option.row.querySelector("input").disabled = true;
+          option.row.classList.remove("selected");
+          if (option.correct && picked) option.row.classList.add("is-correct");
+          else if (option.correct) option.row.classList.add("is-missed");
+          else if (picked) option.row.classList.add("is-wrong");
+        }
+        const messages = {
+          correct: ["Helyes!", "--good"],
+          partial: ["Részben helyes", "--warn"],
+          wrong: ["Helytelen", "--bad"],
+          timeout: ["Lejárt az idő", "--bad"],
+        };
+        const [message, color] = messages[item.status];
+        $("feedback").textContent = message;
+        $("feedback").style.color = `var(${color})`;
+        $("feedback").hidden = false;
+
+        const last = round.index === round.items.length - 1;
+        $("mainBtn").textContent = last ? "Eredmények" : "Következő";
+        $("mainBtn").onclick = next;
+      }
+
+      function next() {
+        round.index++;
+        if (round.index < round.items.length) showQuestion();
+        else showResults();
+      }
+
+      // ---------- Timer ----------
+
+      function startTimer() {
+        stopTimer();
+        const off = settings.time === 0;
+        $("timerBar").hidden = off;
+        $("timerText").hidden = off;
+        if (off) return;
+        timeLeft = settings.time;
+        renderTimer();
+        timer = setInterval(() => {
+          timeLeft--;
+          renderTimer();
+          if (timeLeft <= 0) submit(true);
+        }, 1000);
+      }
+
+      function stopTimer() {
+        clearInterval(timer);
+        timer = null;
+      }
+
+      function renderTimer() {
+        $("timerText").textContent = `${timeLeft} mp`;
+        $("timerBar").firstElementChild.style.width = `${(timeLeft / settings.time) * 100}%`;
+        $("quizScreen").classList.toggle("low", timeLeft <= 10);
+      }
+
+      // ---------- Results ----------
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function line(kind, icon, text) {
+        const row = el("div", "line " + kind);
+        row.append(el("b", "", icon), el("span", "", text));
+        return row;
+      }
+
+      function showResults() {
+        const items = round.items;
+        const score = items.filter((i) => i.status === "correct").length;
+        const percent = Math.round((score / items.length) * 100);
+        const level = percent >= 90 ? "excellent" : percent >= 70 ? "good" : "needs-work";
+        const message = { excellent: "Kiváló teljesítmény!", good: "Jó munka!", "needs-work": "Több gyakorlás szükséges" }[level];
+        const circumference = 2 * Math.PI * 60;
+
+        const card = $("scoreCard");
+        card.innerHTML = `
+          <div class="ring">
+            <svg viewBox="0 0 140 140">
+              <circle class="track" cx="70" cy="70" r="60"/>
+              <circle class="${level}" cx="70" cy="70" r="60" stroke-linecap="round"
+                      stroke-dasharray="${circumference}" stroke-dashoffset="${circumference * (1 - score / items.length)}"/>
+            </svg>
+            <div class="ring-text"><strong>${score}/${items.length}</strong><span class="muted">${percent}%</span></div>
+          </div>
+          <div class="score-message">${message}</div>`;
+
+        const actions = el("div", "actions");
+        const mistakes = items.filter((i) => i.status !== "correct").map((i) => i.q);
+        if (mistakes.length) {
+          const retry = el("button", "", `Hibák újra (${mistakes.length})`);
+          retry.onclick = () => startRound(shuffle(mistakes));
+          actions.append(retry);
+        }
+        const again = el("button", "secondary", "Új teszt");
+        again.onclick = renderStart;
+        actions.append(again);
+        card.append(actions);
+
+        $("review").replaceChildren(...items.map(reviewCard));
+        show("resultScreen");
+      }
+
+      function reviewCard(item, index) {
+        const card = el("div", "card");
+        const head = el("div", "review-head");
+        const title = el("div");
+        title.append(el("div", "label", item.q.label), el("div", "", item.q.text));
+        head.append(el("span", "badge " + item.status, index + 1), title);
+        card.append(head);
+
+        const name = (option) => (item.q.trueFalse ? "" : LETTERS[item.options.indexOf(option)] + " – ") + option.text;
+
+        card.append(el("div", "section-title", "A te válaszod"));
+        if (item.status === "timeout") card.append(line("bad", "✗", "Lejárt az idő"));
+        else if (item.picked.size === 0) card.append(line("bad", "✗", "Nincs válasz"));
+        for (const option of item.options) {
+          const picked = item.picked.has(option);
+          if (picked && option.correct) card.append(line("good", "✓", name(option)));
+          else if (picked) card.append(line("bad", "✗", name(option)));
+          else if (option.correct && item.status !== "timeout" && item.picked.size) card.append(line("warn", "!", name(option) + " (kimaradt)"));
+        }
+
+        const correct = item.options.filter((o) => o.correct);
+        card.append(el("div", "section-title", correct.length > 1 ? "Helyes válaszok" : "Helyes válasz"));
+        for (const option of correct) card.append(line("good", "✓", name(option)));
+        return card;
+      }
+
+      // Leave the current round and go back to the start screen
+      confirmTwice($("quitBtn"), "Újrakezdés", renderStart);
+
+      renderStart();
+    </script>
+  </body>
+</html>
