@@ -441,9 +441,12 @@
         const legacy = text.match(/^\s*<b>(.*?)<\/b>\s*(?:<br\s*\/?>)?\s*([\s\S]*)$/);
         if (legacy) [label, text] = [label || legacy[1], legacy[2]];
 
+        const PREFIX = /^([A-Z])\s+[–-]\s+([\s\S]*)$/;
+        const hasPrefixes = raw.choices.length > 0 && raw.choices.every((c) => PREFIX.test(c));
+
         const answers = new Set(raw.answer);
         const options = raw.choices.map((choice, i) => {
-          const prefixed = choice.match(/^([A-Z])\s*[–-]\s*([\s\S]*)$/);
+          const prefixed = hasPrefixes ? choice.match(PREFIX) : null;
           const key = prefixed ? prefixed[1] : LETTERS[i];
           const optionText = prefixed ? prefixed[2] : choice;
           return { text: optionText, correct: answers.has(key) || answers.has(choice) || answers.has(optionText) };
